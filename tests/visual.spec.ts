@@ -12,7 +12,7 @@ test.describe('Visual Regression & Snapshot Captures', () => {
       fs.mkdirSync(outputDir, { recursive: true });
     }
 
-    await page.goto('/');
+    await page.goto('/?hero=photo');
     await page.waitForSelector('#towerImg');
     // Allow intro animations to settle
     await page.waitForTimeout(2000);

@@ -1,4 +1,8 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { detectCapability } from '../three/capability';
+import { buildTowerSpec } from '../three/spec';
+import { HeroTower3D } from '../three/HeroTower3D';
+import type { CameraView } from '../three/TowerScene';
 import { ViewMode, Floor, Room, Transform } from '../types';
 import {
   IW,
@@ -45,6 +49,24 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
   const [hotRoom, setHotRoom] = useState<Room | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [portrait, setPortrait] = useState(isPortrait());
+
+  // 3D hero (Track C); the photo explorer remains as toggle and fallback
+  const [cap] = useState(detectCapability);
+  const spec3d = useMemo(() => {
+    try {
+      return buildTowerSpec();
+    } catch {
+      return null;
+    }
+  }, []);
+  const canUse3d = cap.webgl && spec3d != null;
+  const [heroMode, setHeroMode] = useState<'3d' | 'photo'>(() =>
+    canUse3d && new URLSearchParams(window.location.search).get('hero') !== 'photo' ? '3d' : 'photo'
+  );
+  const [view3d, setView3d] = useState<CameraView>('hero');
+  const heroModeRef = useRef(heroMode);
+  heroModeRef.current = heroMode;
+  const fallBackToPhoto = useCallback(() => setHeroMode('photo'), []);
 
   // Modals state
   const [enquiryOpen, setEnquiryOpen] = useState(false);
@@ -251,6 +273,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
   };
 
   const updateTagPosition = useCallback((f: Floor | null) => {
+    if (heroModeRef.current === '3d') return; // the 3D scene projects the tag itself
     if (!f || isPortrait()) {
       setTagPos(null);
       return;
@@ -800,6 +823,8 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
       {/* TOWER LAYER */}
       <section className="layer" id="towerLayer" ref={towerLayerRef}>
         <div className="plane" id="towerPlane" ref={towerPlaneRef}>
+          {heroMode === 'photo' && (
+          <>
           <img
             id="towerImg"
             ref={towerImgRef}
@@ -857,7 +882,37 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
               );
             })}
           </svg>
+          </>
+          )}
         </div>
+        {heroMode === '3d' && spec3d && (
+          <HeroTower3D
+            spec={spec3d}
+            view={view3d}
+            lowEnd={cap.lowEnd}
+            reducedMotion={cap.reducedMotion}
+            onFail={fallBackToPhoto}
+            interaction={{
+              hovered: hoverFloor ? hoverFloor.n - 1 : null,
+              selected: selectedFloor ? selectedFloor.n - 1 : null,
+              allowOrbit: !window.matchMedia('(pointer: coarse)').matches,
+              onHover: (i) => handleFloorHover(i == null ? null : FLOORS.find((f) => f.n === i + 1) ?? null),
+              onPick: (i) => {
+                if (view !== 'tower' || isBusyRef.current) return;
+                const f = FLOORS.find((x) => x.n === i + 1);
+                if (!f) return;
+                if (isTouch && hoverFloor?.n !== f.n) {
+                  handleFloorHover(f);
+                  return;
+                }
+                enterFloor(f);
+              },
+              onTagPosition: (pos) => {
+                if (heroModeRef.current === '3d') setTagPos(pos);
+              },
+            }}
+          />
+        )}
       </section>
 
       {/* UNIT (FLOOR KEY LAYOUT) LAYER */}
@@ -1097,6 +1152,54 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
         onSelectUnitNo={handleSelectUnitNo}
         onInquire={(info) => handleInquire(info)}
       />
+
+      {view === 'tower' && canUse3d && (
+        <div className="hero-mode" data-testid="hero-mode">
+          <div className="hero-mode__row" role="group" aria-label="Tower view mode">
+            {(['3d', 'photo'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                className="hero-mode__btn"
+                aria-pressed={heroMode === m}
+                onClick={() => {
+                  setHoverFloor(null);
+                  setTagPos(null);
+                  setHeroMode(m);
+                }}
+              >
+                {m === '3d' ? '3D Model' : 'Builder Render'}
+              </button>
+            ))}
+          </div>
+          {heroMode === '3d' && (
+            <>
+              <div className="hero-mode__row" role="group" aria-label="Camera view">
+                {(
+                  [
+                    ['hero', 'Perspective'],
+                    ['elevation', 'Elevation'],
+                    ['plan', 'Plan'],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="hero-mode__btn"
+                    aria-pressed={view3d === id}
+                    onClick={() => setView3d(id)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p className="hero-mode__label" data-testid="hero3d-illustrative">
+                Illustrative 3D model — not to scale; actual design per approved plans.
+              </p>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Floating Action Buttons */}
       {view === 'tower' && (

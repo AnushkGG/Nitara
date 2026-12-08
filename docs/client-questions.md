@@ -21,6 +21,10 @@
 * **Current Evidence:** Current web marketing specifies flat all-inclusive pricing: 3 BHK ₹1.85 Cr, 4 BHK ₹2.36 Cr.
 * **Question for Client:** Should the interactive floor explorer display real-time availability states (e.g. Available / Reserved / Sold) driven by your CRM, or should every unit feature a direct "Enquire Now / Schedule Site Visit" action with automatic pre-filled unit details?
 
+### Question 6: Typical Floor Plate & Site Orientation (for the 3D model)
+* **Current Evidence:** The First Floor Plan shows an asymmetric plate (two 3 BHK flats west, core, 4 BHK east), not the "cross-shaped" plan quoted by aggregators. North points ≈40° clockwise from page-up. The road / main entrance side is not marked.
+* **Question for Client:** Can you share the typical (2nd–25th) floor plan and the site plan with the road/entrance marked, so the illustrative 3D model's outline and orientation match the approved drawings?
+
 ### Question 5: Primary Sales Contact & Routing
 * **Current Evidence:** Two phone numbers appear across the site: `86006 12808` (header and WhatsApp button) and `98902 88871` (enquiry block).
 * **Question for Client:** Which phone number is the primary WhatsApp sales desk to receive automated lead forwards from the interactive prototype?

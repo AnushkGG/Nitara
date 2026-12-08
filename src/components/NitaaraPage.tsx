@@ -9,7 +9,6 @@ import { LocationSection } from './LocationSection';
 import { RERAFooter } from './RERAFooter';
 import { EnquiryModal, EnquiryPrefill } from './EnquiryModal';
 import { FloorPlansModal, PlanTab } from './FloorPlansModal';
-
 export const NitaaraPage: React.FC = () => {
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryMode, setEnquiryMode] = useState<'floorplan' | 'sitevisit'>('sitevisit');
@@ -34,8 +33,7 @@ export const NitaaraPage: React.FC = () => {
       <main className="nitaara-content">
         <section id="highlights">
           <HighlightsSection />
-        </section>
-        <section id="about">
+        </section>        <section id="about">
           <AboutSection />
         </section>
         <section id="configurations">

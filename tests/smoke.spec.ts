@@ -9,7 +9,7 @@ test.describe('Smoke Tests', () => {
       }
     });
 
-    await page.goto('/');
+    await page.goto('/?hero=photo');
 
     // Check document title
     await expect(page).toHaveTitle(/Nitaara Tower/);

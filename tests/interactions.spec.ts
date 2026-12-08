@@ -4,7 +4,7 @@ test.describe('Core & Secondary Interactions', () => {
   test('Floor selection, drill-down into dollhouse and room interior, and back navigation', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/?hero=photo');
 
     // Wait for tower image to be ready
     await page.waitForSelector('#towerImg');

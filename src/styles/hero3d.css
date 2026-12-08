@@ -1,0 +1,96 @@
+/* =====================================================================
+   3D TOWER HERO (Track C)
+   ===================================================================== */
+
+.hero3d {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 38%, rgba(197, 155, 60, 0.14) 0%, transparent 70%),
+    linear-gradient(180deg, #141c26 0%, #232733 45%, #3a2f27 78%, #1f1d1a 100%);
+}
+
+.hero3d canvas {
+  display: block;
+}
+
+.hero3d__loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ink-faint);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.hero-mode {
+  position: absolute;
+  top: 96px;
+  right: 32px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 260px;
+}
+
+.hero-mode__row {
+  display: flex;
+  border: 1px solid rgba(197, 155, 60, 0.4);
+  background: rgba(22, 21, 18, 0.82);
+  backdrop-filter: blur(8px);
+}
+
+.hero-mode__btn {
+  padding: 7px 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.hero-mode__btn:hover,
+.hero-mode__btn:focus-visible {
+  color: var(--ink);
+}
+
+.hero-mode__btn[aria-pressed='true'] {
+  color: #1a1918;
+  background: var(--gold);
+}
+
+.hero-mode__label {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: right;
+  color: var(--ink-faint);
+}
+
+[data-view]:not([data-view='tower']) .hero-mode {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .hero-mode {
+    top: 76px;
+    right: 12px;
+    max-width: 200px;
+  }
+
+  .hero-mode__btn {
+    padding: 6px 9px;
+    font-size: 9px;
+  }
+}

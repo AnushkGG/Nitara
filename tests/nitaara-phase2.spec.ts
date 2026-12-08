@@ -30,7 +30,7 @@ test.describe('Nitaara Phase N2 — Tower Image & Floor Calibration', () => {
   test('Explorer renders real Nitaara Tower image and 25 calibrated polygon bands', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/?hero=photo');
 
     const towerImg = page.locator('#towerImg');
     await expect(towerImg).toBeVisible();
@@ -47,7 +47,7 @@ test.describe('Nitaara Phase N2 — Tower Image & Floor Calibration', () => {
   test('Hovering floors 1..25 resolves exact floor number and residence pricing', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/?hero=photo');
 
     const isCoarse = await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches);
 
@@ -85,7 +85,7 @@ test.describe('Nitaara Phase N2 — Tower Image & Floor Calibration', () => {
   });
 
   test('Keyboard navigation: Arrow keys cycle through all 25 floors', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?hero=photo');
     await page.waitForSelector('#towerImg');
     // Ensure window focus
     await page.locator('#app').click({ position: { x: 20, y: 20 } });

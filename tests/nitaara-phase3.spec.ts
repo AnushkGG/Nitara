@@ -64,7 +64,7 @@ test.describe('Nitaara Phase N3 — Floor Plans & Unit Model', () => {
   test('Level 2 Floor View: Displays 3 units per floor with all-inclusive pricing and terrace callouts', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/?hero=photo');
     await page.waitForSelector('#towerImg');
 
     // Click on Floor 12
@@ -127,7 +127,7 @@ test.describe('Nitaara Phase N3 — Floor Plans & Unit Model', () => {
   test('Level 3 Drill-down: Unit floor plan viewer with Pan & Zoom controls, caption and unit switching', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/?hero=photo');
     await page.waitForSelector('#towerImg');
 
     // Enter Floor 14
@@ -198,7 +198,7 @@ test.describe('Nitaara Phase N3 — Floor Plans & Unit Model', () => {
   test('Builder Plans Modal: All / Site Plan / Wing Plan tabs & Master Plan Lightbox', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/?hero=photo');
     await page.waitForSelector('#towerImg');
 
     // Click "Floor Plans & Layout" floating pill
@@ -253,7 +253,7 @@ test.describe('Nitaara Phase N3 — Floor Plans & Unit Model', () => {
   test('Enquiry & Site Visit Flow: Prefilled residence details and WhatsApp deep link', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/?hero=photo');
     await page.waitForSelector('#towerImg');
 
     // Click "Request Site Visit" floating pill
