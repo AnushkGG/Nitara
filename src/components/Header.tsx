@@ -33,8 +33,49 @@ function useScrolledPastHero(): boolean {
   return scrolled;
 }
 
+/** Which nav item's section sits in the middle band of the viewport. */
+const SECTION_TO_NAV: Record<string, string> = {
+  highlights: 'overview',
+  about: 'overview',
+  configurations: 'configurations',
+  floorplans: 'floorplans',
+  amenities: 'amenities',
+  location: 'location',
+};
+
+function useActiveNav(): string | null {
+  const [active, setActive] = useState<string | null>(null);
+
+  useEffect(() => {
+    const els = Object.keys(SECTION_TO_NAV)
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => !!el);
+    if (!els.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.filter((e) => e.isIntersecting).pop();
+        if (hit) setActive(SECTION_TO_NAV[hit.target.id]);
+        else if (entries.every((e) => !e.isIntersecting)) {
+          const any = els.some((el) => {
+            const r = el.getBoundingClientRect();
+            return r.top < window.innerHeight * 0.5 && r.bottom > window.innerHeight * 0.45;
+          });
+          if (!any) setActive(null);
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  return active;
+}
+
 export const Header: React.FC<HeaderProps> = ({ onInquire, onNavigate }) => {
   const scrolled = useScrolledPastHero();
+  const active = useActiveNav();
+  const cur = (key: string) => (active === key ? { 'aria-current': 'true' as const } : {});
 
   return (
     <header className={`top${scrolled ? ' is-solid' : ''}`} role="banner">
@@ -50,6 +91,7 @@ export const Header: React.FC<HeaderProps> = ({ onInquire, onNavigate }) => {
           role="button"
           tabIndex={0}
           onClick={() => onNavigate?.('overview')}
+          {...cur('overview')}
           onKeyDown={(e) => e.key === 'Enter' && onNavigate?.('overview')}
         >
           Overview
@@ -58,6 +100,7 @@ export const Header: React.FC<HeaderProps> = ({ onInquire, onNavigate }) => {
           role="button"
           tabIndex={0}
           onClick={() => onNavigate?.('configurations')}
+          {...cur('configurations')}
           onKeyDown={(e) => e.key === 'Enter' && onNavigate?.('configurations')}
         >
           Configurations
@@ -66,6 +109,7 @@ export const Header: React.FC<HeaderProps> = ({ onInquire, onNavigate }) => {
           role="button"
           tabIndex={0}
           onClick={() => onNavigate?.('floorplans')}
+          {...cur('floorplans')}
           onKeyDown={(e) => e.key === 'Enter' && onNavigate?.('floorplans')}
         >
           Floor Plans
@@ -74,6 +118,7 @@ export const Header: React.FC<HeaderProps> = ({ onInquire, onNavigate }) => {
           role="button"
           tabIndex={0}
           onClick={() => onNavigate?.('amenities')}
+          {...cur('amenities')}
           onKeyDown={(e) => e.key === 'Enter' && onNavigate?.('amenities')}
         >
           Amenities
@@ -82,6 +127,7 @@ export const Header: React.FC<HeaderProps> = ({ onInquire, onNavigate }) => {
           role="button"
           tabIndex={0}
           onClick={() => onNavigate?.('location')}
+          {...cur('location')}
           onKeyDown={(e) => e.key === 'Enter' && onNavigate?.('location')}
         >
           Location

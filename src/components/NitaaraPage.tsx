@@ -10,6 +10,8 @@ import { RERAFooter } from "./RERAFooter";
 import { EnquiryModal, EnquiryPrefill } from "./EnquiryModal";
 import { FloorPlansModal, PlanTab } from "./FloorPlansModal";
 import { useReveal } from "../hooks/useReveal";
+import { ScrollProvider } from "../lib/scroll";
+import { ScrollProgress } from "./motion/ScrollProgress";
 export const NitaaraPage: React.FC = () => {
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryMode, setEnquiryMode] = useState<"floorplan" | "sitevisit">(
@@ -32,7 +34,8 @@ export const NitaaraPage: React.FC = () => {
   };
 
   return (
-    <div className="nitaara-page">
+    <ScrollProvider className="nitaara-page">
+      <ScrollProgress />
       {/* Hero Section: Full-viewport tower explorer */}
       <section id="tower-hero" className="nitaara-hero-section">
         <TowerExplorer onGlobalEnquire={() => openEnquiry("sitevisit")} />
@@ -83,6 +86,6 @@ export const NitaaraPage: React.FC = () => {
           openEnquiry("floorplan", info);
         }}
       />
-    </div>
+    </ScrollProvider>
   );
 };

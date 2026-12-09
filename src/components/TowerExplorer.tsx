@@ -11,6 +11,7 @@ import React, {
 } from "react";
 import "../styles/hero3d.css";
 import { project, tower } from "../data/nitaara.data";
+import { scrollToId } from "../lib/scroll";
 import { ViewMode, Floor, Room, Transform } from "../types";
 import {
   IW,
@@ -884,7 +885,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
     } else if (section === "amenities") {
       const el = document.getElementById("amenities");
       if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
+        scrollToId(el.id);
       } else {
         setToastMsg(
           "Level 26 Rooftop Sky Retreat & Infinity Pool — 7 Luxury Lifestyle Amenities.",
@@ -893,7 +894,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
     } else if (section === "configurations") {
       const el = document.getElementById("configurations");
       if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
+        scrollToId(el.id);
       } else {
         setToastMsg(
           "3 BHK (1,245–1,247 sq ft) & 4 BHK (1,592 sq ft) configurations.",
@@ -902,7 +903,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
     } else if (section === "location" || section === "features") {
       const el = document.getElementById("location");
       if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
+        scrollToId(el.id);
       } else {
         setToastMsg(
           "Sector 24, Bhakti Shakti Chowk, Nigdi Pradhikaran, Pune 411044.",
@@ -913,7 +914,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
         document.getElementById("highlights") ||
         document.getElementById("about");
       if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
+        scrollToId(el.id);
       } else {
         const f = FLOORS.find((x) => x.n === 12) || FLOORS[0];
         if (f) enterFloor(f);
@@ -921,7 +922,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
     } else {
       const el = document.getElementById(section);
       if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
+        scrollToId(el.id);
       } else {
         setToastMsg(`Navigating to ${section}.`);
       }
