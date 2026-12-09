@@ -1,22 +1,29 @@
-import React, { useState } from 'react';
-import { TowerExplorer } from './TowerExplorer';
-import { HighlightsSection } from './HighlightsSection';
-import { AboutSection } from './AboutSection';
-import { ConfigTable } from './ConfigTable';
-import { FloorPlansSection } from './FloorPlansSection';
-import { AmenitiesSection } from './AmenitiesSection';
-import { LocationSection } from './LocationSection';
-import { RERAFooter } from './RERAFooter';
-import { EnquiryModal, EnquiryPrefill } from './EnquiryModal';
-import { FloorPlansModal, PlanTab } from './FloorPlansModal';
+import React, { useState } from "react";
+import { TowerExplorer } from "./TowerExplorer";
+import { HighlightsSection } from "./HighlightsSection";
+import { AboutSection } from "./AboutSection";
+import { ConfigTable } from "./ConfigTable";
+import { FloorPlansSection } from "./FloorPlansSection";
+import { AmenitiesSection } from "./AmenitiesSection";
+import { LocationSection } from "./LocationSection";
+import { RERAFooter } from "./RERAFooter";
+import { EnquiryModal, EnquiryPrefill } from "./EnquiryModal";
+import { FloorPlansModal, PlanTab } from "./FloorPlansModal";
 export const NitaaraPage: React.FC = () => {
   const [enquiryOpen, setEnquiryOpen] = useState(false);
-  const [enquiryMode, setEnquiryMode] = useState<'floorplan' | 'sitevisit'>('sitevisit');
-  const [enquiryPrefill, setEnquiryPrefill] = useState<EnquiryPrefill | null>(null);
+  const [enquiryMode, setEnquiryMode] = useState<"floorplan" | "sitevisit">(
+    "sitevisit",
+  );
+  const [enquiryPrefill, setEnquiryPrefill] = useState<EnquiryPrefill | null>(
+    null,
+  );
   const [floorPlansOpen, setFloorPlansOpen] = useState(false);
-  const [floorPlansTab, setFloorPlansTab] = useState<PlanTab>('all');
+  const [floorPlansTab, setFloorPlansTab] = useState<PlanTab>("all");
 
-  const openEnquiry = (mode: 'floorplan' | 'sitevisit' = 'sitevisit', prefill: EnquiryPrefill | null = null) => {
+  const openEnquiry = (
+    mode: "floorplan" | "sitevisit" = "sitevisit",
+    prefill: EnquiryPrefill | null = null,
+  ) => {
     setEnquiryMode(mode);
     setEnquiryPrefill(prefill);
     setEnquiryOpen(true);
@@ -26,23 +33,24 @@ export const NitaaraPage: React.FC = () => {
     <div className="nitaara-page">
       {/* Hero Section: Full-viewport tower explorer */}
       <section id="tower-hero" className="nitaara-hero-section">
-        <TowerExplorer onGlobalEnquire={() => openEnquiry('sitevisit')} />
+        <TowerExplorer onGlobalEnquire={() => openEnquiry("sitevisit")} />
       </section>
 
       {/* Content sections below hero */}
       <main className="nitaara-content">
         <section id="highlights">
           <HighlightsSection />
-        </section>        <section id="about">
+        </section>{" "}
+        <section id="about">
           <AboutSection />
         </section>
         <section id="configurations">
-          <ConfigTable onEnquire={() => openEnquiry('floorplan')} />
+          <ConfigTable onEnquire={() => openEnquiry("floorplan")} />
         </section>
         <section id="floorplans">
           <FloorPlansSection
             onOpenModal={() => {
-              setFloorPlansTab('all');
+              setFloorPlansTab("all");
               setFloorPlansOpen(true);
             }}
           />
@@ -70,7 +78,7 @@ export const NitaaraPage: React.FC = () => {
         initialTab={floorPlansTab}
         onOpenEnquiry={(info) => {
           setFloorPlansOpen(false);
-          openEnquiry('floorplan', info);
+          openEnquiry("floorplan", info);
         }}
       />
     </div>

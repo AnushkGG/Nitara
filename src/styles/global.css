@@ -1,4 +1,4 @@
-@import './tokens.css';
+@import "./tokens.css";
 
 * {
   box-sizing: border-box;
@@ -120,8 +120,16 @@ img {
 }
 
 #unitImg {
-  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 70%, transparent 100%);
-  mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 70%, transparent 100%);
+  -webkit-mask-image: radial-gradient(
+    ellipse 72% 72% at 50% 50%,
+    #000 70%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 72% 72% at 50% 50%,
+    #000 70%,
+    transparent 100%
+  );
 }
 
 #roomLayer::after {
@@ -151,7 +159,9 @@ img {
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
   cursor: pointer;
-  transition: fill-opacity 0.18s ease, stroke-opacity 0.18s ease;
+  transition:
+    fill-opacity 0.18s ease,
+    stroke-opacity 0.18s ease;
 }
 
 .band.on {
@@ -413,12 +423,16 @@ img {
   background: rgba(22, 21, 19, 0.94);
   border: 1px solid rgba(197, 155, 60, 0.35);
   border-radius: 8px;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(197, 155, 60, 0.15);
+  box-shadow:
+    0 16px 48px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(197, 155, 60, 0.15);
   transform: translateX(30px);
   opacity: 0;
   pointer-events: none;
   backdrop-filter: blur(16px);
-  transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+  transition:
+    opacity 0.4s var(--ease-out),
+    transform 0.4s var(--ease-out);
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
@@ -476,7 +490,7 @@ img {
   text-align: center;
 }
 
-.p-specs div+div {
+.p-specs div + div {
   border-left: 1px solid var(--line);
 }
 
@@ -574,7 +588,9 @@ img {
   content: "→";
   margin-left: auto;
   color: var(--ink-faint);
-  transition: transform 0.2s ease, color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
 }
 
 .p-rooms button:hover::after {
@@ -601,7 +617,11 @@ img {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, filter 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    filter 0.2s ease;
 }
 
 .btn.solid {
@@ -634,7 +654,9 @@ img {
   height: 0;
   opacity: 0;
   transform: scale(calc(var(--inv, 1) * 0.4));
-  transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+  transition:
+    opacity 0.4s var(--ease-out),
+    transform 0.4s var(--ease-out);
 }
 
 .dot.on {
@@ -683,7 +705,9 @@ img {
   pointer-events: none;
   opacity: 0;
   transform: translateX(-6px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .dot:hover .dl,
@@ -705,7 +729,9 @@ img {
   opacity: 0;
   transform: translateY(16px);
   pointer-events: none;
-  transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out);
+  transition:
+    opacity 0.45s var(--ease-out),
+    transform 0.45s var(--ease-out);
 }
 
 .room-bar.on {
@@ -757,7 +783,9 @@ img {
   text-transform: uppercase;
   background: var(--panel);
   border: 1px solid var(--line);
-  transition: background 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .rb-chips button:hover {
@@ -782,11 +810,17 @@ img {
   z-index: 100000;
   pointer-events: none;
   mix-blend-mode: difference;
-  transition: width 0.2s var(--ease-out), height 0.2s var(--ease-out), margin 0.2s var(--ease-out), background 0.2s;
+  transition:
+    width 0.2s var(--ease-out),
+    height 0.2s var(--ease-out),
+    margin 0.2s var(--ease-out),
+    background 0.2s;
   display: none;
 }
 
-input, textarea, select {
+input,
+textarea,
+select {
   cursor: text !important;
 }
 
@@ -854,7 +888,6 @@ input, textarea, select {
 }
 
 @keyframes toastFade {
-
   0%,
   80% {
     opacity: 1;
@@ -893,6 +926,17 @@ input, textarea, select {
     bottom: 16px;
     transform: none;
     pointer-events: auto;
+    z-index: 30;
+  }
+
+  .floor-tag.on ~ .floating-nav-pills {
+    top: 124px !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: 12px !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    z-index: 24 !important;
   }
 
   .ft-line {
@@ -1010,7 +1054,6 @@ input, textarea, select {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {
@@ -1018,7 +1061,6 @@ input, textarea, select {
     transition-duration: 0.01ms !important;
   }
 }
-
 
 /* =====================================================================
    NITAARA PAGE — Scrollable layout wrapper
@@ -1075,8 +1117,13 @@ input, textarea, select {
 }
 
 @keyframes scrollCueBob {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50% { transform: translateX(-50%) translateY(6px); }
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(6px);
+  }
 }
 
 /* =====================================================================
@@ -1089,8 +1136,13 @@ input, textarea, select {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(197, 155, 60, 0.08) 0%, transparent 70%),
-    linear-gradient(180deg,
+    radial-gradient(
+      ellipse 60% 40% at 50% 0%,
+      rgba(197, 155, 60, 0.08) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
       rgba(10, 8, 4, 0.55) 0%,
       rgba(10, 8, 4, 0.15) 20%,
       transparent 45%,
@@ -1106,11 +1158,11 @@ input, textarea, select {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 100% 100% at 50% 50%,
-      transparent 55%,
-      rgba(15, 12, 6, 0.55) 100%
-    );
+  background: radial-gradient(
+    ellipse 100% 100% at 50% 50%,
+    transparent 55%,
+    rgba(15, 12, 6, 0.55) 100%
+  );
   pointer-events: none;
   z-index: 2;
 }
@@ -1142,7 +1194,9 @@ input, textarea, select {
   backdrop-filter: blur(10px);
   overflow: hidden;
   border-radius: 2px;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
   cursor: pointer;
 }
 
@@ -1383,7 +1437,10 @@ input, textarea, select {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .config-enquire-btn:hover {
@@ -1427,7 +1484,9 @@ input, textarea, select {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s var(--ease-out), filter 0.5s ease;
+  transition:
+    transform 0.5s var(--ease-out),
+    filter 0.5s ease;
   filter: brightness(0.7) saturate(0.9);
 }
 
@@ -1776,7 +1835,9 @@ input, textarea, select {
   color: rgba(255, 255, 255, 0.45);
   border-bottom: 2px solid transparent;
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .unit-tab.active {

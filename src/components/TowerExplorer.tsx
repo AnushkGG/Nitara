@@ -1,79 +1,94 @@
-import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { detectCapability } from '../three/capability';
-import { buildTowerSpec } from '../three/spec';
-import { HeroTower3D } from '../three/HeroTower3D';
-import type { CameraView } from '../three/TowerScene';
-import { ViewMode, Floor, Room, Transform } from '../types';
+import React, {
+  useEffect,
+
+  useRef,
+  useState,
+  useCallback,
+} from "react";
+import "../styles/hero3d.css";
+import { tower } from "../data/nitaara.data";
+import { ViewMode, Floor, Room, Transform } from "../types";
 import {
   IW,
   IH,
-  TOWER_X0,
-  TOWER_X1,
-  FLOORS,
+
+
+  FLOORS as sourceFloors,
   UNITS,
   CLIPS,
   getFloorUnits,
-} from '../data/towerData';
+} from "../data/towerData";
 import {
   isPortrait,
   frameRect,
-  towerRest,
+
   floorCrop,
   fitRect,
   roomFit,
   unitRest,
   applyTransform,
   FULL_IMAGE_RECT,
-} from '../utils/geometry';
-import { Header } from './Header';
-import { FloorTag } from './FloorTag';
-import { Hint } from './Hint';
-import { UnitPanel } from './UnitPanel';
-import { RoomBar } from './RoomBar';
-import { Toast } from './Toast';
-import { Cursor } from './Cursor';
-import { EnquiryModal, EnquiryPrefill } from './EnquiryModal';
-import { FloorPlansModal, PlanTab } from './FloorPlansModal';
+} from "../utils/geometry";
+import { Header } from "./Header";
+import { FloorTag } from "./FloorTag";
+import { Hint } from "./Hint";
+import { UnitPanel } from "./UnitPanel";
+import { RoomBar } from "./RoomBar";
+import { Toast } from "./Toast";
+import { Cursor } from "./Cursor";
+import { EnquiryModal, EnquiryPrefill } from "./EnquiryModal";
+import { FloorPlansModal, PlanTab } from "./FloorPlansModal";
+
+// Coordinates in the supplied 1024 × 576 front elevation.
+const elevationScale = IW / 1024;
+const FLOORS = sourceFloors.map(f => ({
+  ...f, x0: 405 * elevationScale, x1: 636 * elevationScale,
+  y0: (471 - f.n * 414 / tower.totalFloors) * elevationScale,
+  y1: (471 - (f.n - 1) * 414 / tower.totalFloors) * elevationScale,
+}));
+function towerRest(): Transform {
+  const height = 576 * elevationScale;
+  const s = Math.max(window.innerWidth / IW, window.innerHeight / height);
+  return { s, tx: (window.innerWidth - IW*s)/2, ty: (window.innerHeight - height*s)/2 };
+}
 
 interface TowerExplorerProps {
   onGlobalEnquire?: () => void;
 }
 
-export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _onGlobalEnquire }) => {
-  const [view, setView] = useState<ViewMode>('tower');
+export const TowerExplorer: React.FC<TowerExplorerProps> = ({
+  onGlobalEnquire: _onGlobalEnquire,
+}) => {
+  const [view, setView] = useState<ViewMode>("tower");
   const [hoverFloor, setHoverFloor] = useState<Floor | null>(null);
   const [selectedFloor, setSelectedFloor] = useState<Floor | null>(null);
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
-  const [activeUnitNo, setActiveUnitNo] = useState<string>('101');
-  const [tagPos, setTagPos] = useState<{ left: number; top: number } | null>(null);
+  const [activeUnitNo, setActiveUnitNo] = useState<string>("101");
+  const [tagPos, setTagPos] = useState<{ left: number; top: number } | null>(
+    null,
+  );
   const [hotRoom, setHotRoom] = useState<Room | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [portrait, setPortrait] = useState(isPortrait());
 
-  // 3D hero (Track C); the photo explorer remains as toggle and fallback
-  const [cap] = useState(detectCapability);
-  const spec3d = useMemo(() => {
-    try {
-      return buildTowerSpec();
-    } catch {
-      return null;
-    }
+  const [spoken, setSpoken] = useState("");
+  const chooseFloor = useCallback((n: number) => {
+    const clamped = Math.min(tower.totalFloors, Math.max(1, n));
+    const next = FLOORS.find((f) => f.n === clamped) ?? null;
+    setHoverFloor(next);
+    if (next) setSpoken(`Floor ${next.n} selected`);
   }, []);
-  const canUse3d = cap.webgl && spec3d != null;
-  const [heroMode, setHeroMode] = useState<'3d' | 'photo'>(() =>
-    canUse3d && new URLSearchParams(window.location.search).get('hero') !== 'photo' ? '3d' : 'photo'
-  );
-  const [view3d, setView3d] = useState<CameraView>('hero');
-  const heroModeRef = useRef(heroMode);
-  heroModeRef.current = heroMode;
-  const fallBackToPhoto = useCallback(() => setHeroMode('photo'), []);
 
   // Modals state
   const [enquiryOpen, setEnquiryOpen] = useState(false);
-  const [enquiryMode, setEnquiryMode] = useState<'floorplan' | 'sitevisit'>('floorplan');
-  const [enquiryPrefill, setEnquiryPrefill] = useState<EnquiryPrefill | null>(null);
+  const [enquiryMode, setEnquiryMode] = useState<"floorplan" | "sitevisit">(
+    "floorplan",
+  );
+  const [enquiryPrefill, setEnquiryPrefill] = useState<EnquiryPrefill | null>(
+    null,
+  );
   const [floorPlansOpen, setFloorPlansOpen] = useState(false);
-  const [floorPlansTab, setFloorPlansTab] = useState<PlanTab>('all');
+  const [floorPlansTab, setFloorPlansTab] = useState<PlanTab>("all");
 
   // CAD Pan & Zoom state for Level 3
   const [cadZoom, setCadZoom] = useState(1);
@@ -101,7 +116,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
 
   const currentTowerRef = useRef<Transform>(towerRest());
   const isBusyRef = useRef(false);
-  const viewRef = useRef<ViewMode>('tower');
+  const viewRef = useRef<ViewMode>("tower");
   viewRef.current = view;
 
   const floorRef = useRef<Floor | null>(null);
@@ -115,7 +130,9 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
 
   const warmVideo = useCallback((src?: string): Promise<string> | null => {
     if (!src) return null;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     if (reduce) return null;
     if (!blobsRef.current.has(src)) {
       const p = fetch(src)
@@ -128,13 +145,13 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
   }, []);
 
   const warmUnitClips = useCallback(
-    (unitKey: 'A' | 'P') => {
+    (unitKey: "A" | "P") => {
       warmVideo(CLIPS[`${unitKey}_enter`]?.rev);
       UNITS[unitKey].rooms.forEach((r) => {
         warmVideo(CLIPS[`${unitKey}_${r.id}`]?.src);
       });
     },
-    [warmVideo]
+    [warmVideo],
   );
 
   const wait = (ms: number) => new Promise((res) => setTimeout(res, ms));
@@ -148,19 +165,21 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
       top: `${fr.y}px`,
       width: `${fr.w}px`,
       height: `${fr.h}px`,
-      inset: 'auto',
-      objectFit: 'fill',
+      inset: "auto",
+      objectFit: "fill",
     });
   };
 
   const playVideoClip = async (
     src?: string,
     rate = 1.2,
-    onPlay?: () => void
+    onPlay?: () => void,
   ): Promise<boolean> => {
     const clipEl = videoClipRef.current;
     if (!src || !clipEl) return false;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     if (reduce) return false;
 
     placeClip();
@@ -181,7 +200,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
       return false;
     }
 
-    clipEl.classList.remove('hidden');
+    clipEl.classList.remove("hidden");
     onPlay?.();
 
     await new Promise<void>((res) => {
@@ -193,21 +212,17 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
   const endClip = () => {
     const clipEl = videoClipRef.current;
     if (clipEl) {
-      clipEl.classList.add('hidden');
+      clipEl.classList.add("hidden");
       clipEl.pause();
     }
   };
 
-  const towerBlend = (
-    c: any,
-    t0: Transform,
-    reverse: boolean,
-    n0: number
-  ) => {
+  const towerBlend = (c: any, t0: Transform, reverse: boolean, n0: number) => {
     const clipEl = videoClipRef.current;
     const towerL = towerLayerRef.current;
     const towerP = towerPlaneRef.current;
-    if (!c?.lead || c.from?.includes(n0) || !clipEl || !towerL || !towerP) return;
+    if (!c?.lead || c.from?.includes(n0) || !clipEl || !towerL || !towerP)
+      return;
 
     const fr = frameRect();
     const k = fr.w / c.w;
@@ -218,7 +233,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
       return x * x * (3 - 2 * x);
     };
 
-    towerL.style.zIndex = '2';
+    towerL.style.zIndex = "2";
 
     const draw = (time: number) => {
       const vf = time * c.fps;
@@ -243,8 +258,8 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
     const done = () => {
       if (over) return;
       over = true;
-      towerL.style.zIndex = '';
-      towerL.style.opacity = '';
+      towerL.style.zIndex = "";
+      towerL.style.opacity = "";
       if (!reverse) applyTransform(towerP, t0);
     };
 
@@ -254,44 +269,48 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
       draw(meta ? meta.mediaTime : clipEl.currentTime);
       if (clipEl.ended || clipEl.paused) return done();
       if (!reverse && clipEl.currentTime * c.fps > n) return done();
-      if ('requestVideoFrameCallback' in clipEl) {
+      if ("requestVideoFrameCallback" in clipEl) {
         (clipEl as any).requestVideoFrameCallback(tick);
       } else {
         requestAnimationFrame((t) => tick(t));
       }
     };
 
-    clipEl.addEventListener('ended', done, { once: true });
+    clipEl.addEventListener("ended", done, { once: true });
     tick(0);
   };
 
   const syncDotsScale = () => {
     const dotsEl = dotsContainerRef.current;
     if (!dotsEl) return;
-    const t = viewRef.current === 'zoom' ? fitRect(FULL_IMAGE_RECT, frameRect()) : unitRest();
-    dotsEl.style.setProperty('--inv', `${1 / t.s}`);
+    const t =
+      viewRef.current === "zoom"
+        ? fitRect(FULL_IMAGE_RECT, frameRect())
+        : unitRest();
+    dotsEl.style.setProperty("--inv", `${1 / t.s}`);
   };
 
   const updateTagPosition = useCallback((f: Floor | null) => {
-    if (heroModeRef.current === '3d') return; // the 3D scene projects the tag itself
     if (!f || isPortrait()) {
       setTagPos(null);
       return;
     }
     const t = currentTowerRef.current;
-    const rightX = f.x1 ?? TOWER_X1;
+    const rightX = f.x1 ?? 636 * elevationScale;
     const x = rightX * t.s + t.tx + 12;
     const y = ((f.y0 + f.y1) / 2) * t.s + t.ty;
     setTagPos({ left: x, top: y });
   }, []);
 
+  useEffect(() => { updateTagPosition(hoverFloor); }, [hoverFloor, updateTagPosition]);
+
   const handleFloorHover = useCallback(
     (f: Floor | null) => {
-      if (viewRef.current !== 'tower' || isBusyRef.current) return;
+      if (viewRef.current !== "tower" || isBusyRef.current) return;
       setHoverFloor(f);
       updateTagPosition(f);
     },
-    [updateTagPosition]
+    [updateTagPosition],
   );
 
   const enterFloor = async (f: Floor) => {
@@ -300,17 +319,20 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
     setSelectedFloor(f);
     setActiveUnitNo(`${f.n}01`);
     setHoverFloor(null);
-    setView('zoom');
-    viewRef.current = 'zoom';
+    setView("zoom");
+    viewRef.current = "zoom";
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     // Preload First Floor Plan / Master Key Layout for Level 2
     const imgEl = unitImgRef.current;
-    const layoutSrc = '/assets/nitaara/floorplan/master-plan.jpg';
+    const layoutSrc = "/assets/nitaara/floorplan/master-plan.jpg";
     const imgReady = new Promise<void>((res) => {
       if (!imgEl) return res();
-      if (imgEl.getAttribute('src') === layoutSrc && imgEl.complete) return res();
+      if (imgEl.getAttribute("src") === layoutSrc && imgEl.complete)
+        return res();
       imgEl.onload = () => res();
       imgEl.onerror = () => res();
       imgEl.src = layoutSrc;
@@ -332,15 +354,15 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
     // 2) Transition dive
     const ec = CLIPS[`${f.unit}_enter`];
     const played = await playVideoClip(ec?.src, ec?.rate, () =>
-      towerBlend(ec, targetCrop, false, f.n)
+      towerBlend(ec, targetCrop, false, f.n),
     );
 
     if (played) {
       if (unitLayerRef.current) {
-        unitLayerRef.current.classList.remove('hidden');
-        unitLayerRef.current.style.opacity = '1';
+        unitLayerRef.current.classList.remove("hidden");
+        unitLayerRef.current.style.opacity = "1";
       }
-      towerLayerRef.current?.classList.add('hidden');
+      towerLayerRef.current?.classList.add("hidden");
       endClip();
     } else {
       const fr = frameRect();
@@ -352,32 +374,37 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
       };
       if (unitPlaneRef.current && unitLayerRef.current) {
         applyTransform(unitPlaneRef.current, from);
-        unitLayerRef.current.style.transition = 'none';
-        unitLayerRef.current.style.opacity = '0';
-        unitLayerRef.current.classList.remove('hidden');
+        unitLayerRef.current.style.transition = "none";
+        unitLayerRef.current.style.opacity = "0";
+        unitLayerRef.current.classList.remove("hidden");
         unitLayerRef.current.getBoundingClientRect();
-        unitLayerRef.current.style.transition = 'opacity .7s ease';
-        unitLayerRef.current.style.opacity = '1';
-        applyTransform(unitPlaneRef.current, base, reduce ? 0 : 1300, 'var(--ease-out)');
+        unitLayerRef.current.style.transition = "opacity .7s ease";
+        unitLayerRef.current.style.opacity = "1";
+        applyTransform(
+          unitPlaneRef.current,
+          base,
+          reduce ? 0 : 1300,
+          "var(--ease-out)",
+        );
         await wait(reduce ? 0 : 900);
-        towerLayerRef.current?.classList.add('hidden');
+        towerLayerRef.current?.classList.add("hidden");
       }
     }
 
     // Move floor layout to rest position
     const rest = unitRest();
-    applyTransform(unitPlaneRef.current, rest, reduce ? 0 : 900, 'var(--ease)');
-    dotsContainerRef.current?.style.setProperty('--inv', `${1 / rest.s}`);
+    applyTransform(unitPlaneRef.current, rest, reduce ? 0 : 900, "var(--ease)");
+    dotsContainerRef.current?.style.setProperty("--inv", `${1 / rest.s}`);
 
-    setView('unit');
-    viewRef.current = 'unit';
+    setView("unit");
+    viewRef.current = "unit";
 
     // Stagger dots
     if (dotsContainerRef.current) {
       const children = Array.from(dotsContainerRef.current.children);
       children.forEach((dot, idx) => {
         setTimeout(() => {
-          dot.classList.add('on');
+          dot.classList.add("on");
         }, 120 * idx);
       });
     }
@@ -393,62 +420,74 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
     setCadZoom(1);
     setCadPan({ x: 0, y: 0 });
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     // Determine correct unit CAD plan based on active flat
     const suffix = activeUnitNo.slice(-2);
-    let planSrc = '/assets/nitaara/floorplan/floor-plan1.jpg';
-    if (suffix === '02') planSrc = '/assets/nitaara/floorplan/floor-plan2.jpg';
-    else if (suffix === '03') planSrc = '/assets/nitaara/floorplan/floor-plan3.jpg';
+    let planSrc = "/assets/nitaara/floorplan/floor-plan1.jpg";
+    if (suffix === "02") planSrc = "/assets/nitaara/floorplan/floor-plan2.jpg";
+    else if (suffix === "03")
+      planSrc = "/assets/nitaara/floorplan/floor-plan3.jpg";
 
     // Preload reverse clip
     warmVideo(CLIPS[`${f.unit}_${r.id}`]?.rev);
 
     // Hide dots
     if (dotsContainerRef.current) {
-      Array.from(dotsContainerRef.current.children).forEach((d) => d.classList.remove('on'));
+      Array.from(dotsContainerRef.current.children).forEach((d) =>
+        d.classList.remove("on"),
+      );
     }
     syncDotsScale();
 
     const roomImgEl = roomImgRef.current;
     const imgReady = new Promise<void>((res) => {
       if (!roomImgEl) return res();
-      if (roomImgEl.getAttribute('src') === planSrc && roomImgEl.complete) return res();
+      if (roomImgEl.getAttribute("src") === planSrc && roomImgEl.complete)
+        return res();
       roomImgEl.onload = () => res();
       roomImgEl.onerror = () => res();
       roomImgEl.src = planSrc;
     });
 
     if (fromRoom) {
-      flashRef.current?.classList.add('on');
+      flashRef.current?.classList.add("on");
       await wait(350);
       await imgReady;
       applyTransform(roomPlaneRef.current, roomFit());
-      flashRef.current?.classList.remove('on');
+      flashRef.current?.classList.remove("on");
     } else {
       await imgReady;
       const rc = CLIPS[`${f.unit}_${r.id}`];
       const src = rc?.src;
       if (src && !reduce) {
-        applyTransform(unitPlaneRef.current, fitRect(FULL_IMAGE_RECT, frameRect()));
+        applyTransform(
+          unitPlaneRef.current,
+          fitRect(FULL_IMAGE_RECT, frameRect()),
+        );
         if (unitPlaneRef.current) {
-          unitPlaneRef.current.style.transition = 'transform .6s var(--ease)';
+          unitPlaneRef.current.style.transition = "transform .6s var(--ease)";
         }
         await wait(600);
       }
 
       const played = await playVideoClip(src, rc?.rate);
       if (played) {
-        applyTransform(roomPlaneRef.current, fitRect(FULL_IMAGE_RECT, frameRect()));
+        applyTransform(
+          roomPlaneRef.current,
+          fitRect(FULL_IMAGE_RECT, frameRect()),
+        );
         if (roomLayerRef.current) {
-          roomLayerRef.current.style.transition = 'none';
-          roomLayerRef.current.style.opacity = '1';
-          roomLayerRef.current.classList.remove('hidden');
+          roomLayerRef.current.style.transition = "none";
+          roomLayerRef.current.style.opacity = "1";
+          roomLayerRef.current.classList.remove("hidden");
         }
-        unitLayerRef.current?.classList.add('hidden');
+        unitLayerRef.current?.classList.add("hidden");
         endClip();
         roomPlaneRef.current?.getBoundingClientRect();
-        applyTransform(roomPlaneRef.current, roomFit(), 700, 'var(--ease-out)');
+        applyTransform(roomPlaneRef.current, roomFit(), 700, "var(--ease-out)");
       } else {
         const base = unitRest();
         const k = 2.6;
@@ -468,30 +507,36 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
         });
         await wait(reduce ? 0 : 550);
         if (roomLayerRef.current) {
-          roomLayerRef.current.style.transition = 'opacity .6s ease';
-          roomLayerRef.current.style.opacity = '0';
-          roomLayerRef.current.classList.remove('hidden');
+          roomLayerRef.current.style.transition = "opacity .6s ease";
+          roomLayerRef.current.style.opacity = "0";
+          roomLayerRef.current.classList.remove("hidden");
           roomLayerRef.current.getBoundingClientRect();
-          roomLayerRef.current.style.opacity = '1';
+          roomLayerRef.current.style.opacity = "1";
         }
-        applyTransform(roomPlaneRef.current, rf, reduce ? 0 : 1400, 'var(--ease-out)');
+        applyTransform(
+          roomPlaneRef.current,
+          rf,
+          reduce ? 0 : 1400,
+          "var(--ease-out)",
+        );
         await wait(reduce ? 0 : 650);
-        unitLayerRef.current?.classList.add('hidden');
+        unitLayerRef.current?.classList.add("hidden");
         applyTransform(unitPlaneRef.current, unitRest());
       }
     }
 
-    setView('room');
-    viewRef.current = 'room';
+    setView("room");
+    viewRef.current = "room";
     isBusyRef.current = false;
   };
 
   const handleSelectUnitNo = (unitNo: string) => {
     setActiveUnitNo(unitNo);
     const suffix = unitNo.slice(-2);
-    let planSrc = '/assets/nitaara/floorplan/floor-plan1.jpg';
-    if (suffix === '02') planSrc = '/assets/nitaara/floorplan/floor-plan2.jpg';
-    else if (suffix === '03') planSrc = '/assets/nitaara/floorplan/floor-plan3.jpg';
+    let planSrc = "/assets/nitaara/floorplan/floor-plan1.jpg";
+    if (suffix === "02") planSrc = "/assets/nitaara/floorplan/floor-plan2.jpg";
+    else if (suffix === "03")
+      planSrc = "/assets/nitaara/floorplan/floor-plan3.jpg";
 
     if (roomImgRef.current) {
       roomImgRef.current.src = planSrc;
@@ -503,44 +548,53 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
   const handleBack = async () => {
     if (isBusyRef.current) return;
     isBusyRef.current = true;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
-    if (viewRef.current === 'room') {
+    if (viewRef.current === "room") {
       const f = floorRef.current!;
       const r = roomRef.current!;
       const rev = CLIPS[`${f.unit}_${r.id}`]?.rev;
 
       if (rev && !reduce) {
-        applyTransform(unitPlaneRef.current, fitRect(FULL_IMAGE_RECT, frameRect()));
-        applyTransform(roomPlaneRef.current, fitRect(FULL_IMAGE_RECT, frameRect()), 500);
+        applyTransform(
+          unitPlaneRef.current,
+          fitRect(FULL_IMAGE_RECT, frameRect()),
+        );
+        applyTransform(
+          roomPlaneRef.current,
+          fitRect(FULL_IMAGE_RECT, frameRect()),
+          500,
+        );
         await wait(480);
         if (await playVideoClip(rev, 1.5)) {
-          unitLayerRef.current?.classList.remove('hidden');
-          roomLayerRef.current?.classList.add('hidden');
+          unitLayerRef.current?.classList.remove("hidden");
+          roomLayerRef.current?.classList.add("hidden");
           endClip();
         } else {
-          unitLayerRef.current?.classList.remove('hidden');
-          roomLayerRef.current?.classList.add('hidden');
+          unitLayerRef.current?.classList.remove("hidden");
+          roomLayerRef.current?.classList.add("hidden");
         }
         applyTransform(unitPlaneRef.current, unitRest());
         if (unitPlaneRef.current) {
-          unitPlaneRef.current.style.transition = 'transform .9s var(--ease)';
+          unitPlaneRef.current.style.transition = "transform .9s var(--ease)";
         }
       } else {
         applyTransform(unitPlaneRef.current, unitRest());
         if (unitLayerRef.current && roomLayerRef.current) {
-          unitLayerRef.current.style.transition = 'none';
-          unitLayerRef.current.style.opacity = '1';
-          unitLayerRef.current.classList.remove('hidden');
-          roomLayerRef.current.style.transition = 'opacity .6s ease';
-          roomLayerRef.current.style.opacity = '0';
+          unitLayerRef.current.style.transition = "none";
+          unitLayerRef.current.style.opacity = "1";
+          unitLayerRef.current.classList.remove("hidden");
+          roomLayerRef.current.style.transition = "opacity .6s ease";
+          roomLayerRef.current.style.opacity = "0";
           await wait(600);
-          roomLayerRef.current.classList.add('hidden');
+          roomLayerRef.current.classList.add("hidden");
         }
       }
 
-      setView('unit');
-      viewRef.current = 'unit';
+      setView("unit");
+      viewRef.current = "unit";
       setSelectedRoom(null);
 
       // Stagger dots in
@@ -548,21 +602,27 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
         const dots = Array.from(dotsContainerRef.current.children);
         dots.forEach((d, i) => {
           setTimeout(() => {
-            d.classList.add('on');
+            d.classList.add("on");
             syncDotsScale();
           }, 100 * i);
         });
       }
-    } else if (viewRef.current === 'unit') {
+    } else if (viewRef.current === "unit") {
       const f = floorRef.current!;
       if (dotsContainerRef.current) {
-        Array.from(dotsContainerRef.current.children).forEach((d) => d.classList.remove('on'));
+        Array.from(dotsContainerRef.current.children).forEach((d) =>
+          d.classList.remove("on"),
+        );
       }
       const ec = CLIPS[`${f.unit}_enter`];
       const rev = ec?.rev;
 
       if (rev && !reduce) {
-        applyTransform(unitPlaneRef.current, fitRect(FULL_IMAGE_RECT, frameRect()), 700);
+        applyTransform(
+          unitPlaneRef.current,
+          fitRect(FULL_IMAGE_RECT, frameRect()),
+          700,
+        );
         await wait(700);
       }
 
@@ -570,38 +630,42 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
       applyTransform(towerPlaneRef.current, currentTowerRef.current);
 
       if (rev && !reduce && towerLayerRef.current) {
-        towerLayerRef.current.style.opacity = '0';
+        towerLayerRef.current.style.opacity = "0";
       }
-      towerLayerRef.current?.classList.remove('hidden');
+      towerLayerRef.current?.classList.remove("hidden");
 
       const played =
         rev &&
         (await playVideoClip(rev, 1.5, () =>
-          towerBlend(ec, currentTowerRef.current, true, f.n)
+          towerBlend(ec, currentTowerRef.current, true, f.n),
         ));
 
       if (towerLayerRef.current) {
-        towerLayerRef.current.style.opacity = '';
+        towerLayerRef.current.style.opacity = "";
       }
 
       if (played) {
-        unitLayerRef.current?.classList.add('hidden');
+        unitLayerRef.current?.classList.add("hidden");
         endClip();
       } else {
         if (unitLayerRef.current) {
-          unitLayerRef.current.style.transition = 'opacity .6s ease';
-          unitLayerRef.current.style.opacity = '0';
+          unitLayerRef.current.style.transition = "opacity .6s ease";
+          unitLayerRef.current.style.opacity = "0";
           await wait(600);
-          unitLayerRef.current.classList.add('hidden');
+          unitLayerRef.current.classList.add("hidden");
         }
       }
 
       currentTowerRef.current = towerRest();
-      applyTransform(towerPlaneRef.current, currentTowerRef.current, reduce ? 0 : 1200);
+      applyTransform(
+        towerPlaneRef.current,
+        currentTowerRef.current,
+        reduce ? 0 : 1200,
+      );
       await wait(reduce ? 0 : 1200);
 
-      setView('tower');
-      viewRef.current = 'tower';
+      setView("tower");
+      viewRef.current = "tower";
       setSelectedFloor(null);
     }
 
@@ -611,7 +675,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
   // Keyboard navigation & escape listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         if (enquiryOpen) {
           setEnquiryOpen(false);
           return;
@@ -624,8 +688,36 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
         return;
       }
 
-      if (viewRef.current === 'tower' && !isBusyRef.current) {
-        if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (enquiryOpen || floorPlansOpen) return;
+
+      if (viewRef.current === "tower" && !isBusyRef.current) {
+        const current = hoverFloor?.n ?? 1;
+        if (e.key === "ArrowUp" || e.key === "ArrowRight") {
+          e.preventDefault();
+          chooseFloor(current + 1);
+        } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          chooseFloor(current - 1);
+        } else if (e.key === "PageUp") {
+          e.preventDefault();
+          chooseFloor(current + 5);
+        } else if (e.key === "PageDown") {
+          e.preventDefault();
+          chooseFloor(current - 5);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          chooseFloor(1);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          chooseFloor(tower.totalFloors);
+        } else if (e.key === "Enter" && hoverFloor) {
+          e.preventDefault();
+          enterFloor(hoverFloor);
+        }
+      } else if (viewRef.current === "tower" && !isBusyRef.current) {
+        if (e.key === "ArrowUp" || e.key === "ArrowRight") {
           e.preventDefault();
           setHoverFloor((prev) => {
             const nextNum = prev ? Math.min(prev.n + 1, FLOORS[0].n) : 1;
@@ -633,7 +725,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
             updateTagPosition(nextFloor);
             return nextFloor;
           });
-        } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+        } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
           e.preventDefault();
           setHoverFloor((prev) => {
             const nextNum = prev ? Math.max(prev.n - 1, 1) : FLOORS[0].n;
@@ -641,30 +733,33 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
             updateTagPosition(nextFloor);
             return nextFloor;
           });
-        } else if (e.key === 'Enter' && hoverFloor) {
+        } else if (e.key === "Enter" && hoverFloor) {
           e.preventDefault();
           enterFloor(hoverFloor);
         }
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [hoverFloor, updateTagPosition, enquiryOpen, floorPlansOpen]);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [hoverFloor, updateTagPosition, enquiryOpen, floorPlansOpen, chooseFloor]);
 
   // Window resize handler
   useEffect(() => {
     const handleResize = () => {
       setPortrait(isPortrait());
-      if (viewRef.current === 'tower') {
+      if (viewRef.current === "tower") {
         currentTowerRef.current = towerRest();
         applyTransform(towerPlaneRef.current, currentTowerRef.current);
       } else if (floorRef.current) {
-        currentTowerRef.current = fitRect(floorCrop(floorRef.current), frameRect());
+        currentTowerRef.current = fitRect(
+          floorCrop(floorRef.current),
+          frameRect(),
+        );
         applyTransform(towerPlaneRef.current, currentTowerRef.current);
       }
       applyTransform(unitPlaneRef.current, unitRest());
       syncDotsScale();
-      if (viewRef.current === 'room') {
+      if (viewRef.current === "room") {
         applyTransform(roomPlaneRef.current, roomFit());
       }
       if (hoverFloor) {
@@ -672,24 +767,28 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
       }
     };
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, [hoverFloor, updateTagPosition]);
 
   // Initial setup & Intro sequence
   useEffect(() => {
-    [towerPlaneRef.current, unitPlaneRef.current, roomPlaneRef.current].forEach((plane) => {
-      if (plane) {
-        plane.style.width = `${IW}px`;
-        plane.style.height = `${IH}px`;
-      }
-    });
+    [towerPlaneRef.current, unitPlaneRef.current, roomPlaneRef.current].forEach(
+      (plane) => {
+        if (plane) {
+          plane.style.width = `${IW}px`;
+          plane.style.height = `${plane === towerPlaneRef.current ? 576 * elevationScale : IH}px`;
+        }
+      },
+    );
 
     currentTowerRef.current = towerRest();
     applyTransform(towerPlaneRef.current, currentTowerRef.current);
     applyTransform(unitPlaneRef.current, unitRest());
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     const runIntro = async () => {
       if (reduce) return;
@@ -700,17 +799,19 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
         ty: t.ty - IH * t.s * 0.05,
       });
       towerPlaneRef.current?.getBoundingClientRect();
-      applyTransform(towerPlaneRef.current, t, 2600, 'var(--ease-out)');
+      applyTransform(towerPlaneRef.current, t, 2600, "var(--ease-out)");
       await wait(1600);
 
       // Bottom-to-top light scan
       const order = [...FLOORS].reverse();
       order.forEach((f, idx) => {
         setTimeout(() => {
-          if (hoverFloor || viewRef.current !== 'tower') return;
-          const bandEl = bandsSvgRef.current?.querySelector(`[data-n="${f.n}"]`);
-          bandEl?.classList.add('scan');
-          setTimeout(() => bandEl?.classList.remove('scan'), 260);
+          if (hoverFloor || viewRef.current !== "tower") return;
+          const bandEl = bandsSvgRef.current?.querySelector(
+            `[data-n="${f.n}"]`,
+          );
+          bandEl?.classList.add("scan");
+          setTimeout(() => bandEl?.classList.remove("scan"), 260);
         }, idx * 38);
       });
     };
@@ -723,10 +824,15 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
     }
   }, []);
 
-  const handleInquire = (unitInfo?: { floor?: number; unitNo?: string; label?: string; price?: string }) => {
+  const handleInquire = (unitInfo?: {
+    floor?: number;
+    unitNo?: string;
+    label?: string;
+    price?: string;
+  }) => {
     if (unitInfo) {
       setEnquiryPrefill(unitInfo);
-      setEnquiryMode('floorplan');
+      setEnquiryMode("floorplan");
       setEnquiryOpen(true);
     } else if (selectedFloor) {
       const units = getFloorUnits(selectedFloor.n);
@@ -737,7 +843,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
         label: curr.label,
         price: curr.priceLabel,
       });
-      setEnquiryMode('floorplan');
+      setEnquiryMode("floorplan");
       setEnquiryOpen(true);
     }
   };
@@ -754,43 +860,51 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
       });
     } else {
       setEnquiryPrefill({
-        label: '3 & 4 BHK Luxury Residences',
-        price: 'From ₹1.85 Cr All inclusive',
+        label: "3 & 4 BHK Luxury Residences",
+        price: "From ₹1.85 Cr All inclusive",
       });
     }
-    setEnquiryMode('sitevisit');
+    setEnquiryMode("sitevisit");
     setEnquiryOpen(true);
   };
 
   const handleNavClick = (section: string) => {
-    if (section === 'floorplans' || section === 'layout') {
-      setFloorPlansTab('all');
+    if (section === "floorplans" || section === "layout") {
+      setFloorPlansTab("all");
       setFloorPlansOpen(true);
-    } else if (section === 'amenities') {
-      const el = document.getElementById('amenities');
+    } else if (section === "amenities") {
+      const el = document.getElementById("amenities");
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
+        el.scrollIntoView({ behavior: "smooth" });
       } else {
-        setToastMsg('Level 26 Rooftop Sky Retreat & Infinity Pool — 7 Luxury Lifestyle Amenities.');
+        setToastMsg(
+          "Level 26 Rooftop Sky Retreat & Infinity Pool — 7 Luxury Lifestyle Amenities.",
+        );
       }
-    } else if (section === 'configurations') {
-      const el = document.getElementById('configurations');
+    } else if (section === "configurations") {
+      const el = document.getElementById("configurations");
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
+        el.scrollIntoView({ behavior: "smooth" });
       } else {
-        setToastMsg('3 BHK (1,245–1,247 sq ft) & 4 BHK (1,592 sq ft) configurations.');
+        setToastMsg(
+          "3 BHK (1,245–1,247 sq ft) & 4 BHK (1,592 sq ft) configurations.",
+        );
       }
-    } else if (section === 'location' || section === 'features') {
-      const el = document.getElementById('location');
+    } else if (section === "location" || section === "features") {
+      const el = document.getElementById("location");
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
+        el.scrollIntoView({ behavior: "smooth" });
       } else {
-        setToastMsg('Sector 24, Bhakti Shakti Chowk, Nigdi Pradhikaran, Pune 411044.');
+        setToastMsg(
+          "Sector 24, Bhakti Shakti Chowk, Nigdi Pradhikaran, Pune 411044.",
+        );
       }
-    } else if (section === 'overview' || section === 'residences') {
-      const el = document.getElementById('highlights') || document.getElementById('about');
+    } else if (section === "overview" || section === "residences") {
+      const el =
+        document.getElementById("highlights") ||
+        document.getElementById("about");
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
+        el.scrollIntoView({ behavior: "smooth" });
       } else {
         const f = FLOORS.find((x) => x.n === 12) || FLOORS[0];
         if (f) enterFloor(f);
@@ -798,7 +912,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
     } else {
       const el = document.getElementById(section);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
+        el.scrollIntoView({ behavior: "smooth" });
       } else {
         setToastMsg(`Navigating to ${section}.`);
       }
@@ -806,10 +920,10 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
   };
 
   const isTouch =
-    typeof window !== 'undefined' &&
-    (window.matchMedia('(pointer: coarse)').matches ||
+    typeof window !== "undefined" &&
+    (window.matchMedia("(pointer: coarse)").matches ||
       isPortrait() ||
-      'ontouchstart' in window ||
+      "ontouchstart" in window ||
       navigator.maxTouchPoints > 0);
 
   // Active unit details for Level 3 caption
@@ -823,96 +937,79 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
       {/* TOWER LAYER */}
       <section className="layer" id="towerLayer" ref={towerLayerRef}>
         <div className="plane" id="towerPlane" ref={towerPlaneRef}>
-          {heroMode === 'photo' && (
-          <>
-          <img
-            id="towerImg"
-            ref={towerImgRef}
-            src="/assets/nitaara/banner/desk1.jpg"
-            alt="Nitaara Tower Nigdi Pradhikaran"
-            draggable={false}
-          />
-          <svg
-            id="bands"
-            ref={bandsSvgRef}
-            viewBox={`0 0 ${IW} ${IH}`}
-            preserveAspectRatio="none"
-            aria-label="Tower Floors"
-            onPointerMove={(e) => {
-              if (view !== 'tower' || isBusyRef.current || e.pointerType === 'touch') return;
-              const target = e.target as SVGElement;
-              const n = Number(target.dataset?.n);
-              handleFloorHover(n ? FLOORS.find((f) => f.n === n) || null : null);
-            }}
-            onPointerLeave={(e) => {
-              if (!isTouch && e.pointerType !== 'touch' && view === 'tower') {
-                handleFloorHover(null);
-              }
-            }}
-            onClick={(e) => {
-              if (view !== 'tower' || isBusyRef.current) return;
-              const target = e.target as SVGElement;
-              const n = Number(target.dataset?.n);
-              const f = FLOORS.find((x) => x.n === n);
-              if (!f) {
-                handleFloorHover(null);
-                return;
-              }
-              if (isTouch && hoverFloor !== f) {
-                handleFloorHover(f);
-                return;
-              }
-              enterFloor(f);
-            }}
-          >
-            {FLOORS.map((f) => {
-              const isPh = f.unit === 'P';
-              const isHovered = hoverFloor?.n === f.n;
-              const className = `band${isPh ? ' ph' : ''}${isHovered ? ' on' : ''}`;
-              const x0 = f.x0 ?? TOWER_X0;
-              const x1 = f.x1 ?? TOWER_X1;
-              const points = `${x0},${f.y0 + 1} ${x1},${f.y0 + 1} ${x1},${f.y1 - 1} ${x0},${f.y1 - 1}`;
-              return (
-                <polygon
-                  key={f.n}
-                  points={points}
-                  className={className}
-                  data-n={f.n}
-                />
-              );
-            })}
-          </svg>
-          </>
+          {(
+            <>
+              <img
+                id="towerImg"
+                ref={towerImgRef}
+                src="/assets/nitaara/banner/elevation.webp"
+                alt="Nitaara Tower Nigdi Pradhikaran"
+                draggable={false}
+              />
+              <svg
+                id="bands"
+                ref={bandsSvgRef}
+                viewBox={`0 0 ${IW} ${576 * elevationScale}`}
+                preserveAspectRatio="none"
+                aria-label="Tower Floors"
+                onPointerMove={(e) => {
+                  if (
+                    view !== "tower" ||
+                    isBusyRef.current ||
+                    e.pointerType === "touch"
+                  )
+                    return;
+                  const target = e.target as SVGElement;
+                  const n = Number(target.dataset?.n);
+                  handleFloorHover(
+                    n ? FLOORS.find((f) => f.n === n) || null : null,
+                  );
+                }}
+                onPointerLeave={(e) => {
+                  if (
+                    !isTouch &&
+                    e.pointerType !== "touch" &&
+                    view === "tower"
+                  ) {
+                    handleFloorHover(null);
+                  }
+                }}
+                onClick={(e) => {
+                  if (view !== "tower" || isBusyRef.current) return;
+                  const target = e.target as SVGElement;
+                  const n = Number(target.dataset?.n);
+                  const f = FLOORS.find((x) => x.n === n);
+                  if (!f) {
+                    handleFloorHover(null);
+                    return;
+                  }
+                  if (isTouch && hoverFloor !== f) {
+                    handleFloorHover(f);
+                    return;
+                  }
+                  enterFloor(f);
+                }}
+              >
+                {FLOORS.map((f) => {
+                  const isPh = f.unit === "P";
+                  const isHovered = hoverFloor?.n === f.n;
+                  const className = `band${isPh ? " ph" : ""}${isHovered ? " on" : ""}`;
+                  const x0 = f.x0 ?? 405 * elevationScale;
+                  const x1 = f.x1 ?? 636 * elevationScale;
+                  const points = `${x0},${f.y0 + 1} ${x1},${f.y0 + 1} ${x1},${f.y1 - 1} ${x0},${f.y1 - 1}`;
+                  return (
+                    <polygon
+                      key={f.n}
+                      points={points}
+                      className={className}
+                      data-n={f.n}
+                    />
+                  );
+                })}
+              </svg>
+            </>
           )}
         </div>
-        {heroMode === '3d' && spec3d && (
-          <HeroTower3D
-            spec={spec3d}
-            view={view3d}
-            lowEnd={cap.lowEnd}
-            reducedMotion={cap.reducedMotion}
-            onFail={fallBackToPhoto}
-            interaction={{
-              hovered: hoverFloor ? hoverFloor.n - 1 : null,
-              selected: selectedFloor ? selectedFloor.n - 1 : null,
-              allowOrbit: !window.matchMedia('(pointer: coarse)').matches,
-              onHover: (i) => handleFloorHover(i == null ? null : FLOORS.find((f) => f.n === i + 1) ?? null),
-              onPick: (i) => {
-                if (view !== 'tower' || isBusyRef.current) return;
-                const f = FLOORS.find((x) => x.n === i + 1);
-                if (!f) return;
-                if (isTouch && hoverFloor?.n !== f.n) {
-                  handleFloorHover(f);
-                  return;
-                }
-                enterFloor(f);
-              },
-              onTagPosition: (pos) => {
-                if (heroModeRef.current === '3d') setTagPos(pos);
-              },
-            }}
-          />
-        )}
       </section>
 
       {/* UNIT (FLOOR KEY LAYOUT) LAYER */}
@@ -932,7 +1029,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
                 return (
                   <div
                     key={r.id}
-                    className={`dot ${isHot ? 'hot' : ''}`}
+                    className={`dot ${isHot ? "hot" : ""}`}
                     style={{
                       left: `${(r.x / 100) * IW}px`,
                       top: `${(r.y / 100) * IH}px`,
@@ -959,12 +1056,12 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
         id="roomLayer"
         ref={roomLayerRef}
         onPointerDown={(e) => {
-          if (view !== 'room') return;
+          if (view !== "room") return;
           setIsCadDragging(true);
           setCadDragStart({ x: e.clientX - cadPan.x, y: e.clientY - cadPan.y });
         }}
         onPointerMove={(e) => {
-          if (!isCadDragging || view !== 'room') return;
+          if (!isCadDragging || view !== "room") return;
           setCadPan({
             x: e.clientX - cadDragStart.x,
             y: e.clientY - cadDragStart.y,
@@ -973,7 +1070,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
         onPointerUp={() => setIsCadDragging(false)}
         onPointerCancel={() => setIsCadDragging(false)}
         onWheel={(e) => {
-          if (view !== 'room') return;
+          if (view !== "room") return;
           const delta = e.deltaY < 0 ? 0.15 : -0.15;
           setCadZoom((z) => Math.min(Math.max(0.7, z + delta), 3.5));
         }}
@@ -984,9 +1081,9 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
           ref={roomPlaneRef}
           style={{
             transform: `translate(${cadPan.x}px, ${cadPan.y}px) scale(${cadZoom})`,
-            transformOrigin: 'center center',
-            transition: isCadDragging ? 'none' : 'transform 0.12s ease-out',
-            cursor: isCadDragging ? 'grabbing' : 'grab',
+            transformOrigin: "center center",
+            transition: isCadDragging ? "none" : "transform 0.12s ease-out",
+            cursor: isCadDragging ? "grabbing" : "grab",
           }}
         >
           <img
@@ -999,62 +1096,76 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
         </div>
 
         {/* Level 3 Floating CAD Info & Zoom Controls */}
-        {view === 'room' && selectedFloor && activeUnitDetails && (
+        {view === "room" && selectedFloor && activeUnitDetails && (
           <>
             <div
               className="cad-caption-badge"
               style={{
-                position: 'absolute',
-                top: '72px',
-                left: '32px',
+                position: "absolute",
+                top: "72px",
+                left: "32px",
                 zIndex: 20,
-                background: 'rgba(20, 20, 20, 0.88)',
-                border: '1px solid rgba(197, 155, 60, 0.4)',
-                borderRadius: '6px',
-                padding: '8px 16px',
-                color: '#f4efe6',
-                backdropFilter: 'blur(8px)',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
-                pointerEvents: 'none',
+                background: "rgba(20, 20, 20, 0.88)",
+                border: "1px solid rgba(197, 155, 60, 0.4)",
+                borderRadius: "6px",
+                padding: "8px 16px",
+                color: "#f4efe6",
+                backdropFilter: "blur(8px)",
+                boxShadow: "0 8px 24px rgba(0,0,0,0.6)",
+                pointerEvents: "none",
               }}
             >
-              <div style={{ fontSize: '10px', color: '#c59b3c', letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 600 }}>
+              <div
+                style={{
+                  fontSize: "10px",
+                  color: "#c59b3c",
+                  letterSpacing: "0.14em",
+                  textTransform: "uppercase",
+                  fontWeight: 600,
+                }}
+              >
                 Level 3 · Interactive CAD Floor Plan Drill-down
               </div>
-              <div style={{ fontSize: '14px', fontWeight: 600 }}>
-                Floor {selectedFloor.n} · Flat {activeUnitNo} · {activeUnitDetails.label} ({activeUnitDetails.totalSqFt.toLocaleString()} sq ft)
+              <div style={{ fontSize: "14px", fontWeight: 600 }}>
+                Floor {selectedFloor.n} · Flat {activeUnitNo} ·{" "}
+                {activeUnitDetails.label} (
+                {activeUnitDetails.totalSqFt.toLocaleString()} sq ft)
               </div>
-              <div style={{ fontSize: '11px', color: 'rgba(244, 239, 230, 0.7)' }}>
-                RERA Carpet: {activeUnitDetails.reraCarpetSqFt.toLocaleString()} SF + Balcony: {activeUnitDetails.balconySqFt.toLocaleString()} SF · {activeUnitDetails.priceLabel} All inclusive
+              <div
+                style={{ fontSize: "11px", color: "rgba(244, 239, 230, 0.7)" }}
+              >
+                RERA Carpet: {activeUnitDetails.reraCarpetSqFt.toLocaleString()}{" "}
+                SF + Balcony: {activeUnitDetails.balconySqFt.toLocaleString()}{" "}
+                SF · {activeUnitDetails.priceLabel} All inclusive
               </div>
             </div>
 
             <div
               className="cad-zoom-controls"
               style={{
-                position: 'absolute',
-                top: '72px',
-                right: '32px',
+                position: "absolute",
+                top: "72px",
+                right: "32px",
                 zIndex: 20,
-                display: 'flex',
-                gap: '6px',
-                background: 'rgba(20, 20, 20, 0.85)',
-                border: '1px solid rgba(197, 155, 60, 0.3)',
-                borderRadius: '6px',
-                padding: '4px',
-                backdropFilter: 'blur(8px)',
+                display: "flex",
+                gap: "6px",
+                background: "rgba(20, 20, 20, 0.85)",
+                border: "1px solid rgba(197, 155, 60, 0.3)",
+                borderRadius: "6px",
+                padding: "4px",
+                backdropFilter: "blur(8px)",
               }}
             >
               <button
                 type="button"
                 onClick={() => setCadZoom((z) => Math.min(3.5, z + 0.25))}
                 style={{
-                  padding: '6px 12px',
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  border: 'none',
-                  color: '#fff',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
+                  padding: "6px 12px",
+                  background: "rgba(255, 255, 255, 0.08)",
+                  border: "none",
+                  color: "#fff",
+                  borderRadius: "4px",
+                  cursor: "pointer",
                   fontWeight: 700,
                 }}
                 title="Zoom In (+)"
@@ -1065,12 +1176,12 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
                 type="button"
                 onClick={() => setCadZoom((z) => Math.max(0.7, z - 0.25))}
                 style={{
-                  padding: '6px 12px',
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  border: 'none',
-                  color: '#fff',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
+                  padding: "6px 12px",
+                  background: "rgba(255, 255, 255, 0.08)",
+                  border: "none",
+                  color: "#fff",
+                  borderRadius: "4px",
+                  cursor: "pointer",
                   fontWeight: 700,
                 }}
                 title="Zoom Out (-)"
@@ -1084,13 +1195,13 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
                   setCadPan({ x: 0, y: 0 });
                 }}
                 style={{
-                  padding: '6px 10px',
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  border: 'none',
-                  color: '#fff',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontSize: '11px',
+                  padding: "6px 10px",
+                  background: "rgba(255, 255, 255, 0.08)",
+                  border: "none",
+                  color: "#fff",
+                  borderRadius: "4px",
+                  cursor: "pointer",
+                  fontSize: "11px",
                 }}
                 title="Reset Zoom to 100%"
               >
@@ -1114,7 +1225,9 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
 
       {/* CHROME */}
       <Header
-        onInquire={() => (_onGlobalEnquire ? _onGlobalEnquire() : handleSiteVisit())}
+        onInquire={() =>
+          _onGlobalEnquire ? _onGlobalEnquire() : handleSiteVisit()
+        }
         onNavigate={handleNavClick}
       />
 
@@ -1126,19 +1239,40 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
       />
 
       <Hint view={view} isCoarse={isTouch} />
+      {view === "tower" && (
+        <aside className="floor-dock" aria-label="Tower floor selector"><span className="floor-caption">Floors</span><ol className="floor-list" aria-label="Floors" data-testid="floor-list">
+          {Array.from({ length: tower.totalFloors }, (_, i) => tower.totalFloors - i).map((n) => (
+            <li key={n}>
+              <button
+                type="button"
+                aria-current={hoverFloor?.n === n ? "true" : undefined}
+                onClick={() => chooseFloor(n)}
+              >
+                {n}
+              </button>
+            </li>
+          ))}
+        </ol></aside>
+      )}
+      <p className="visually-hidden" aria-live="polite">
+        {spoken}
+      </p>
 
       <UnitPanel
         floor={selectedFloor}
-        isOpen={view === 'unit'}
+        isOpen={view === "unit"}
         onBack={handleBack}
         onInquire={(info) => handleInquire(info)}
         onSiteVisit={handleSiteVisit}
         onSelectRoom={(r) => enterRoom(r)}
         onRoomHover={setHotRoom}
         onSelectUnitType={(typeId) => {
-          if (typeId === '3bhk-type-01' && selectedFloor) setActiveUnitNo(`${selectedFloor.n}01`);
-          else if (typeId === '3bhk-type-02' && selectedFloor) setActiveUnitNo(`${selectedFloor.n}02`);
-          else if (typeId === '4bhk' && selectedFloor) setActiveUnitNo(`${selectedFloor.n}03`);
+          if (typeId === "3bhk-type-01" && selectedFloor)
+            setActiveUnitNo(`${selectedFloor.n}01`);
+          else if (typeId === "3bhk-type-02" && selectedFloor)
+            setActiveUnitNo(`${selectedFloor.n}02`);
+          else if (typeId === "4bhk" && selectedFloor)
+            setActiveUnitNo(`${selectedFloor.n}03`);
         }}
       />
 
@@ -1146,95 +1280,47 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
         floor={selectedFloor}
         room={selectedRoom}
         activeUnitNo={activeUnitNo}
-        isOpen={view === 'room'}
+        isOpen={view === "room"}
         onBack={handleBack}
         onSelectRoom={(r) => enterRoom(r, true)}
         onSelectUnitNo={handleSelectUnitNo}
         onInquire={(info) => handleInquire(info)}
       />
 
-      {view === 'tower' && canUse3d && (
-        <div className="hero-mode" data-testid="hero-mode">
-          <div className="hero-mode__row" role="group" aria-label="Tower view mode">
-            {(['3d', 'photo'] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                className="hero-mode__btn"
-                aria-pressed={heroMode === m}
-                onClick={() => {
-                  setHoverFloor(null);
-                  setTagPos(null);
-                  setHeroMode(m);
-                }}
-              >
-                {m === '3d' ? '3D Model' : 'Builder Render'}
-              </button>
-            ))}
-          </div>
-          {heroMode === '3d' && (
-            <>
-              <div className="hero-mode__row" role="group" aria-label="Camera view">
-                {(
-                  [
-                    ['hero', 'Perspective'],
-                    ['elevation', 'Elevation'],
-                    ['plan', 'Plan'],
-                  ] as const
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className="hero-mode__btn"
-                    aria-pressed={view3d === id}
-                    onClick={() => setView3d(id)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <p className="hero-mode__label" data-testid="hero3d-illustrative">
-                Illustrative 3D model — not to scale; actual design per approved plans.
-              </p>
-            </>
-          )}
-        </div>
-      )}
-
       {/* Floating Action Buttons */}
-      {view === 'tower' && (
+      {view === "tower" && (
         <div
           className="floating-nav-pills"
           style={{
-            position: 'absolute',
-            bottom: '24px',
-            left: '24px',
+            position: "absolute",
+            bottom: "24px",
+            left: "24px",
             zIndex: 9990,
-            display: 'flex',
-            gap: '8px',
-            alignItems: 'center',
+            display: "flex",
+            gap: "8px",
+            alignItems: "center",
           }}
         >
           <button
             type="button"
             onClick={() => {
-              setFloorPlansTab('all');
+              setFloorPlansTab("all");
               setFloorPlansOpen(true);
             }}
             style={{
-              background: 'rgba(34, 33, 31, 0.9)',
-              border: '1px solid rgba(197, 155, 60, 0.4)',
-              color: '#c59b3c',
-              borderRadius: '20px',
-              padding: '7px 14px',
-              fontSize: '11px',
+              background: "rgba(34, 33, 31, 0.9)",
+              border: "1px solid rgba(197, 155, 60, 0.4)",
+              color: "#c59b3c",
+              borderRadius: "20px",
+              padding: "7px 14px",
+              fontSize: "11px",
               fontWeight: 600,
-              cursor: 'pointer',
-              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.5)',
-              backdropFilter: 'blur(8px)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
+              cursor: "pointer",
+              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.5)",
+              backdropFilter: "blur(8px)",
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
             }}
             title="Open Builder Floor Plans Gallery & Master Plan Lightbox"
           >
@@ -1245,19 +1331,19 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
             type="button"
             onClick={handleSiteVisit}
             style={{
-              background: 'rgba(34, 33, 31, 0.9)',
-              border: '1px solid rgba(197, 155, 60, 0.4)',
-              color: '#f4efe6',
-              borderRadius: '20px',
-              padding: '7px 14px',
-              fontSize: '11px',
+              background: "rgba(34, 33, 31, 0.9)",
+              border: "1px solid rgba(197, 155, 60, 0.4)",
+              color: "#f4efe6",
+              borderRadius: "20px",
+              padding: "7px 14px",
+              fontSize: "11px",
               fontWeight: 600,
-              cursor: 'pointer',
-              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.5)',
-              backdropFilter: 'blur(8px)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
+              cursor: "pointer",
+              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.5)",
+              backdropFilter: "blur(8px)",
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
             }}
             title="Request for Site Visit at Bhakti Shakti Chowk, Nigdi Pradhikaran"
           >
@@ -1267,34 +1353,47 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
       )}
 
       {/* Sky Retreat Ambient Card */}
-      {view === 'tower' && (
+      {view === "tower" && (
         <div
           className="sky-retreat-ambient"
           onClick={() => {
-            const el = document.getElementById('amenities');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-            else setToastMsg('Level 26 Rooftop Sky Retreat & Pool — Nigdi Pradhikaran');
+            const el = document.getElementById("amenities");
+            if (el) el.scrollIntoView({ behavior: "smooth" });
+            else
+              setToastMsg(
+                "Level 26 Rooftop Sky Retreat & Pool — Nigdi Pradhikaran",
+              );
           }}
           role="button"
           tabIndex={0}
           title="Explore Level 26 Rooftop Sky Retreat & Pool"
         >
-          <img src="/assets/nitaara/banner/desk3.jpg" alt="Level 26 Sky Retreat" />
+          <img
+            src="/assets/nitaara/banner/desk3.jpg"
+            alt="Level 26 Sky Retreat"
+          />
           <div className="sky-retreat-ambient-label">
             Level 26 — Sky Retreat
-            <div className="sky-retreat-ambient-sublabel">Infinity Pool · Rooftop Deck</div>
+            <div className="sky-retreat-ambient-sublabel">
+              Infinity Pool · Rooftop Deck
+            </div>
           </div>
         </div>
       )}
 
       {/* Hero Scroll Cue */}
-      {view === 'tower' && (
+      {view === "tower" && (
         <div
           className="hero-scroll-cue"
-          style={{ pointerEvents: 'none' }}
+          style={{ pointerEvents: "none" }}
           aria-hidden="true"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
             <path d="M12 5v14M5 12l7 7 7-7" />
           </svg>
           <span>Explore</span>
@@ -1324,7 +1423,8 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({ onGlobalEnquire: _
       />
 
       <div className="disclaimer">
-        Concept prototype — not an official website. All details are tentative and subject to revision. MahaRERA&nbsp;P52100050692.
+        Concept prototype — not an official website. All details are tentative
+        and subject to revision. MahaRERA&nbsp;P52100050692.
       </div>
     </div>
   );

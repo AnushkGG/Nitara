@@ -6,9 +6,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background:
-    radial-gradient(ellipse 70% 55% at 50% 38%, rgba(197, 155, 60, 0.14) 0%, transparent 70%),
-    linear-gradient(180deg, #141c26 0%, #232733 45%, #3a2f27 78%, #1f1d1a 100%);
+  background: linear-gradient(180deg, #24507a 0%, #6e8eae 34%, #ffb067 68%, #f0b48a 100%);
 }
 
 .hero3d canvas {
@@ -56,7 +54,9 @@
   background: transparent;
   border: 0;
   cursor: pointer;
-  transition: color 0.2s ease, background 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
 }
 
 .hero-mode__btn:hover,
@@ -64,7 +64,7 @@
   color: var(--ink);
 }
 
-.hero-mode__btn[aria-pressed='true'] {
+.hero-mode__btn[aria-pressed="true"] {
   color: #1a1918;
   background: var(--gold);
 }
@@ -77,7 +77,7 @@
   color: var(--ink-faint);
 }
 
-[data-view]:not([data-view='tower']) .hero-mode {
+[data-view]:not([data-view="tower"]) .hero-mode {
   opacity: 0;
   pointer-events: none;
 }
@@ -93,4 +93,34 @@
     padding: 6px 9px;
     font-size: 9px;
   }
+}
+
+.floor-dock {
+  position: absolute;
+  z-index: 20;
+  left: clamp(10px, 2vw, 32px);
+  top: 49%;
+  transform: translateY(-50%);
+  padding: 8px;
+  background: rgba(34, 33, 31, 0.92);
+  border: 1px solid rgba(197, 155, 60, 0.45);
+  border-radius: 16px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+}
+.floor-caption { display:block; padding:7px 4px 12px; text-align:center; color:#edddb9; font:600 9px/1.2 sans-serif; text-transform:uppercase; letter-spacing:.16em }
+.floor-list { list-style:none; margin:0; padding:0 3px; max-height: min(38vh,320px); overflow:auto; scrollbar-width:thin; scrollbar-color:#94856a transparent }
+.floor-list button { width:44px; min-height:38px; border:0; border-radius:8px; background:transparent; color:#f1ece1; font:16px Georgia,serif; cursor:pointer; font-variant-numeric:tabular-nums }
+.floor-list button:hover,.floor-list button:focus-visible { background:rgba(197, 155, 60, 0.18); outline:1px solid #c59b3c; outline-offset:-2px }
+.floor-list button[aria-current="true"] { background:#c59b3c; color:#22211f }
+@media(pointer:coarse){.floor-list button{min-height:44px}.floor-dock{padding:5px}}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

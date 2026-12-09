@@ -1,13 +1,20 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
-import { PerspectiveCamera, Vector3 } from 'three';
-import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { FloorHighlight, PickVolume, Tower } from './Tower';
-import { towerHeight, type TowerSpec } from './spec';
-import { floorFromY } from './towerGeometry';
+import { useEffect, useMemo, useRef } from "react";
+import {
+  Canvas,
+  useFrame,
+  useThree,
+  type ThreeEvent,
+} from "@react-three/fiber";
+import { Environment, OrbitControls } from "@react-three/drei";
+import { ACESFilmicToneMapping, Color, PerspectiveCamera, Vector3 } from "three";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import { FloorHighlight, PickVolume, Tower } from "./Tower";
+import { Site } from "./Site";
+import { hdri, lookLight, sceneTone, type Look } from "./look";
+import { towerHeight, type TowerSpec } from "./spec";
+import { floorFromY } from "./towerGeometry";
 
-export type CameraView = 'hero' | 'elevation' | 'plan';
+export type CameraView = "hero" | "elevation" | "plan";
 
 export type TagPosition = { left: number; top: number };
 
@@ -26,71 +33,62 @@ type Props = {
   view: CameraView;
   lowEnd: boolean;
   reducedMotion: boolean;
+  look: Look;
   interaction: TowerInteraction;
   onReady?: () => void;
 };
 
 const FOV = 32;
-const PLAN_DISTANCE = 1200;
 const FLY_MS = 1000;
-const INTRO_MS = 2600;
 const CLICK_SLOP_PX = 6;
 
 type Shot = { pos: Vector3; target: Vector3; zoom: number };
 
-function useShot(spec: TowerSpec, view: CameraView, selected: number | null): Shot {
+function useShot(
+  spec: TowerSpec,
+  view: CameraView,
+  selected: number | null,
+): Shot {
   const aspect = useThree((s) => s.size.width / Math.max(s.size.height, 1));
 
   return useMemo(() => {
     const h = towerHeight(spec) + spec.crownHeight;
-    const xs = spec.podium.map((p) => p.x), ys = spec.podium.map((p) => p.y);
+    const xs = spec.podium.map((p) => p.x);
     const spanX = Math.max(...xs) - Math.min(...xs);
-    const spanZ = Math.max(...ys) - Math.min(...ys);
     const halfTan = Math.tan((FOV * Math.PI) / 360);
     const fitHeight = h / (2 * halfTan);
     const fitSpan = spanX / (2 * halfTan * Math.min(aspect, 1.6));
     const d = Math.max(fitHeight, fitSpan) * 1.15;
-    // −Z is plan-north: the stepped east wing, the podium gardens and the copper core all face it.
-    const heroDir = new Vector3(0.62, 0, -0.82).normalize();
-
-    if (selected != null) {
-      const band = spec.bands[selected];
-      const y = spec.podiumHeight + (band.y0 + band.y1) / 2;
-      const dist = fitSpan * 1.1;
-      return {
-        pos: heroDir.clone().multiplyScalar(dist).setY(y + dist * 0.18),
-        target: new Vector3(0, y, 0),
-        zoom: 1,
-      };
-    }
-    if (view === 'plan') {
-      // Far away and zoomed in, so the roof does not dwarf the podium; +Z offset keeps plan-north at the top.
-      const cx = (Math.max(...xs) + Math.min(...xs)) / 2;
-      const cz = -(Math.max(...ys) + Math.min(...ys)) / 2;
-      return {
-        pos: new Vector3(cx, PLAN_DISTANCE, cz + 0.01),
-        target: new Vector3(cx, 0, cz),
-        zoom: (2 * PLAN_DISTANCE * halfTan) / (Math.max(spanZ, spanX / aspect) * 1.2),
-      };
-    }
-    if (view === 'elevation') {
-      return { pos: new Vector3(0, h * 0.47, -d), target: new Vector3(0, h * 0.47, 0), zoom: 1 };
-    }
-    // Hero leaves headroom for the site header and the bottom action pills.
+    const wide = aspect >= 0.9;
+    // Straight elevation, pulled back so the garden and sunset sky stay in frame.
+    // Selecting a floor keeps this view; the gold band marks the floor.
+    const dist = d * (view === "elevation" ? (wide ? 1.42 : 1.18) : wide ? 1.42 : 1.18);
+    const focus = selected == null ? (wide ? h * 0.5 : h * 0.56) : (wide ? h * 0.5 : h * 0.56);
     return {
-      pos: heroDir.clone().multiplyScalar(d * 1.3).setY(h * 0.62),
-      target: new Vector3(0, h * 0.5, 0),
+      pos: new Vector3(0, wide ? h * 0.18 : h * 0.32, -dist),
+      target: new Vector3(0, focus, 0),
       zoom: 1,
     };
   }, [spec, view, selected, aspect]);
 }
 
-function CameraRig({ shot, reducedMotion }: { shot: Shot; reducedMotion: boolean }) {
+function CameraRig({
+  shot,
+  reducedMotion,
+}: {
+  shot: Shot;
+  reducedMotion: boolean;
+}) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
   const invalidate = useThree((s) => s.invalidate);
   const target = useRef(new Vector3());
-  const anim = useRef<{ from: Shot; to: Shot; start: number; duration: number } | null>(null);
+  const anim = useRef<{
+    from: Shot;
+    to: Shot;
+    start: number;
+    duration: number;
+  } | null>(null);
   const first = useRef(true);
 
   const apply = (pos: Vector3, tgt: Vector3, zoom: number) => {
@@ -113,18 +111,22 @@ function CameraRig({ shot, reducedMotion }: { shot: Shot; reducedMotion: boolean
       invalidate();
       return;
     }
-    let from: Shot;
-    let duration = FLY_MS;
     if (first.current) {
-      // Landing intro: start wide and low, swing in to the hero shot.
-      const swing = shot.pos.clone().applyAxisAngle(new Vector3(0, 1, 0), -0.6).multiplyScalar(1.35);
-      from = { pos: swing.setY(shot.pos.y * 0.35), target: shot.target.clone().setY(shot.target.y * 0.6), zoom: 1 };
-      duration = INTRO_MS;
-    } else {
-      from = { pos: camera.position.clone(), target: target.current.clone(), zoom: camera.zoom };
+      first.current = false;
+      apply(shot.pos, shot.target, shot.zoom);
+      invalidate();
+      return;
     }
-    first.current = false;
-    anim.current = { from, to: shot, start: performance.now(), duration };
+    anim.current = {
+      from: {
+        pos: camera.position.clone(),
+        target: target.current.clone(),
+        zoom: camera.zoom,
+      },
+      to: shot,
+      start: performance.now(),
+      duration: FLY_MS,
+    };
     invalidate();
   }, [shot, reducedMotion, controls]);
 
@@ -146,10 +148,18 @@ function CameraRig({ shot, reducedMotion }: { shot: Shot; reducedMotion: boolean
 }
 
 /** Projects the hovered floor's right-most façade point to screen space for the DOM floor tag. */
-function TagProjector({ spec, index, onTagPosition }: { spec: TowerSpec; index: number | null; onTagPosition: Props['interaction']['onTagPosition'] }) {
+function TagProjector({
+  spec,
+  index,
+  onTagPosition,
+}: {
+  spec: TowerSpec;
+  index: number | null;
+  onTagPosition: Props["interaction"]["onTagPosition"];
+}) {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
-  const last = useRef<string>('');
+  const last = useRef<string>("");
 
   useFrame(() => {
     let next: TagPosition | null = null;
@@ -164,9 +174,12 @@ function TagProjector({ spec, index, onTagPosition }: { spec: TowerSpec; index: 
         const top = ((1 - v.y) / 2) * size.height;
         if (!best || left > best.left) best = { left, top };
       }
-      next = best && { left: Math.round(best.left + 14), top: Math.round(best.top) };
+      next = best && {
+        left: Math.round(best.left + 14),
+        top: Math.round(best.top),
+      };
     }
-    const key = next ? `${next.left},${next.top}` : '';
+    const key = next ? `${next.left},${next.top}` : "";
     if (key !== last.current) {
       last.current = key;
       onTagPosition(next);
@@ -189,7 +202,10 @@ function DevHooks({ spec }: { spec: TowerSpec }) {
         const y = spec.podiumHeight + (band.y0 + band.y1) / 2;
         const v = new Vector3(0, y, 0).project(state.camera);
         const rect = state.gl.domElement.getBoundingClientRect();
-        return { x: rect.left + ((v.x + 1) / 2) * rect.width, y: rect.top + ((1 - v.y) / 2) * rect.height };
+        return {
+          x: rect.left + ((v.x + 1) / 2) * rect.width,
+          y: rect.top + ((1 - v.y) / 2) * rect.height,
+        };
       },
     };
   }, [state, spec]);
@@ -203,10 +219,17 @@ export default function TowerScene({ onReady, ...props }: Props) {
     <Canvas
       frameloop="demand"
       dpr={lowEnd ? [1, 1.25] : [1, 1.75]}
-      gl={{ antialias: !lowEnd, alpha: true, powerPreference: 'high-performance' }}
+      gl={{
+        antialias: !lowEnd,
+        alpha: false,
+        powerPreference: "high-performance",
+      }}
       shadows={!lowEnd}
-      camera={{ fov: FOV, near: 1, far: 3000, position: [120, 80, -160] }}
-      onCreated={() => onReady?.()}
+      camera={{ fov: FOV, near: 0.5, far: 2200, position: [120, 80, -160] }}
+      onCreated={({ gl }) => {
+        gl.setClearColor(new Color(sceneTone.haze), 1);
+        onReady?.();
+      }}
       onPointerMissed={() => interaction.onHover(null)}
     >
       <SceneContents {...props} />
@@ -214,43 +237,73 @@ export default function TowerScene({ onReady, ...props }: Props) {
   );
 }
 
-function SceneContents({ spec, view, lowEnd, reducedMotion, interaction }: Omit<Props, 'onReady'>) {
+function SceneContents({
+  spec,
+  view,
+  lowEnd,
+  reducedMotion,
+  look,
+  interaction,
+}: Omit<Props, "onReady">) {
   const h = towerHeight(spec);
   const shot = useShot(spec, view, interaction.selected);
+  const light = lookLight[look];
+  const gl = useThree((s) => s.gl);
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    gl.toneMapping = ACESFilmicToneMapping;
+    gl.toneMappingExposure = light.exposure;
+    gl.setClearColor(new Color(sceneTone.haze), 1);
+    invalidate();
+    const late = window.setTimeout(invalidate, 400);
+    return () => window.clearTimeout(late);
+  }, [look, gl, invalidate, light.exposure]);
   const { onHover, onPick } = interaction;
   const active = interaction.selected ?? interaction.hovered;
 
   const indexFromEvent = (e: ThreeEvent<PointerEvent | MouseEvent>) =>
-    floorFromY(e.point.y - spec.podiumHeight, spec.boundaries, spec.totalFloors);
+    floorFromY(
+      e.point.y - spec.podiumHeight,
+      spec.boundaries,
+      spec.totalFloors,
+    );
 
   return (
     <>
-      <hemisphereLight args={['#e4ecf4', '#3b342a', 1.1]} />
+      <Environment files={hdri[look]} environmentIntensity={light.env} />
+      <hemisphereLight args={light.hemi} />
       <directionalLight
-        position={[70, h * 1.4, -50]}
-        intensity={2.4}
+        position={[light.sun.pos[0] * h, light.sun.pos[1] * h, light.sun.pos[2] * h]}
+        color={light.sun.color}
+        intensity={light.sun.intensity}
         castShadow={!lowEnd}
         shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-80}
-        shadow-camera-right={80}
-        shadow-camera-top={80}
-        shadow-camera-bottom={-80}
-        shadow-camera-far={h * 4}
+        shadow-camera-left={-90}
+        shadow-camera-right={90}
+        shadow-camera-top={90}
+        shadow-camera-bottom={-90}
+        shadow-camera-far={h * 3}
         shadow-bias={-0.0005}
       />
-      <directionalLight position={[-60, h * 0.5, 40]} intensity={0.5} color="#f3c79a" />
+      <directionalLight
+        position={[light.fill.pos[0] * h, light.fill.pos[1] * h, light.fill.pos[2] * h]}
+        color={light.fill.color}
+        intensity={light.fill.intensity}
+      />
 
-      <Tower spec={spec} />
+      <fog attach="fog" args={[light.fog, 280, 680]} />
+      <Site spec={spec} view={view} />
+      <Tower spec={spec} look={look} />
       <FloorHighlight spec={spec} index={active} />
       <PickVolume
         spec={spec}
         onPointerMove={(e) => {
-          if (e.pointerType === 'touch') return;
+          if (e.pointerType === "touch") return;
           e.stopPropagation();
           onHover(indexFromEvent(e));
         }}
         onPointerOut={(e) => {
-          if (e.pointerType !== 'touch') onHover(null);
+          if (e.pointerType !== "touch") onHover(null);
         }}
         onClick={(e) => {
           if (e.delta > CLICK_SLOP_PX) return;
@@ -260,24 +313,24 @@ function SceneContents({ spec, view, lowEnd, reducedMotion, interaction }: Omit<
         }}
       />
 
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.01} receiveShadow>
-        <circleGeometry args={[600, 64]} />
-        <meshStandardMaterial color="#2b2a27" roughness={1} />
-      </mesh>
-
       {interaction.allowOrbit && (
         <OrbitControls
           makeDefault
           enabled={interaction.selected == null}
+          enableRotate={false}
           enableZoom={false}
           enablePan={false}
           enableDamping={false}
           minPolarAngle={0}
-          maxPolarAngle={Math.PI * 0.49}
+          maxPolarAngle={Math.PI * 0.72}
         />
       )}
       <CameraRig shot={shot} reducedMotion={reducedMotion} />
-      <TagProjector spec={spec} index={interaction.hovered} onTagPosition={interaction.onTagPosition} />
+      <TagProjector
+        spec={spec}
+        index={interaction.hovered}
+        onTagPosition={interaction.onTagPosition}
+      />
       <DevHooks spec={spec} />
     </>
   );
