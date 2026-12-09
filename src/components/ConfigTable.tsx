@@ -1,4 +1,5 @@
 import React from 'react';
+import { ArrowUpRight } from 'lucide-react';
 
 interface ConfigTableProps {
   onEnquire: () => void;
@@ -29,42 +30,51 @@ export const ConfigTable: React.FC<ConfigTableProps> = ({ onEnquire }) => {
   return (
     <div className="ns ns--alt">
       <div className="ns-inner">
-        <div className="ns-head">
-          <p className="ns-eyebrow">Configurations &amp; Pricing</p>
-          <h2 className="ns-title">Find Your Home</h2>
-          <div className="ns-rule" />
+        <div className="ns-head ns-head--split">
+          <div>
+            <p className="ns-eyebrow">Configurations &amp; Pricing</p>
+            <h2 className="ns-title">Find Your Home</h2>
+            <div className="ns-rule" />
+          </div>
+          <p className="ns-note ns-note--head">
+            *All inclusive pricing. Subject to revision. Contact for exact quote.
+          </p>
         </div>
 
-        <div className="config-wrap">
-          <table className="config">
-            <thead>
-              <tr>
-                {['Configuration', 'Carpet Area', 'Total Area', 'Price', ''].map((h, i) => (
-                  <th key={i}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {configs.map((row) => (
-                <tr key={row.type}>
-                  <td className="config__type">{row.type}</td>
-                  <td>{row.carpet}</td>
-                  <td>{row.total}</td>
-                  <td className="config__price">{row.price}</td>
-                  <td>
-                    <button type="button" className="btn-outline" onClick={onEnquire}>
-                      Enquire Now
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="res-grid">
+          {configs.map((row, i) => {
+            const featured = i === configs.length - 1;
+            return (
+              <li
+                key={row.type}
+                className={`res${featured ? ' res--featured' : ''}`}
+                data-reveal
+                style={{ '--d': `${i * 90}ms` } as React.CSSProperties}
+              >
+                <div className="res__head">
+                  <h3 className="res__type">{row.type}</h3>
+                  <span className="res__price">{row.price}</span>
+                </div>
 
-        <p className="ns-note">
-          *All inclusive pricing. Subject to revision. Contact for exact quote.
-        </p>
+                <dl className="res__specs">
+                  <div>
+                    <dt>Carpet Area</dt>
+                    <dd>{row.carpet}</dd>
+                  </div>
+                  <div>
+                    <dt>Total Area</dt>
+                    <dd>{row.total}</dd>
+                  </div>
+                </dl>
+
+                <button type="button" className="res__cta" onClick={onEnquire}>
+                  <span>Enquire Now</span>
+                  <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </div>
   );

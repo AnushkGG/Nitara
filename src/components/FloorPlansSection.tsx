@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Maximize2 } from 'lucide-react';
 
 interface FloorPlansSectionProps {
@@ -41,6 +41,9 @@ const plans = [
 ];
 
 export const FloorPlansSection: React.FC<FloorPlansSectionProps> = ({ onOpenModal }) => {
+  const [active, setActive] = useState(0);
+  const plan = plans[active];
+
   return (
     <div className="ns">
       <div className="ns-inner">
@@ -57,35 +60,67 @@ export const FloorPlansSection: React.FC<FloorPlansSectionProps> = ({ onOpenModa
           </button>
         </div>
 
-        <div className="plan-grid">
-          {plans.map((p) => (
-            <div
-              key={p.title}
-              className="plan-card"
-              onClick={onOpenModal}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onOpenModal();
-                }
-              }}
-              role="button"
-              tabIndex={0}
-            >
-              <div className="plan-card__media">
-                <img src={p.src} alt={p.title} />
-                <span className="plan-card__tag">{p.tag}</span>
-              </div>
+        <div className="plans" data-reveal>
+          <div className="plans__list" role="tablist" aria-label="Floor plans">
+            {plans.map((p, i) => (
+              <button
+                key={p.title}
+                type="button"
+                role="tab"
+                id={`plan-tab-${i}`}
+                aria-selected={i === active}
+                aria-controls="plan-stage"
+                className="plans__item"
+                onClick={() => setActive(i)}
+                onMouseEnter={() => setActive(i)}
+                onFocus={() => setActive(i)}
+              >
+                <span className="plans__num">0{i + 1}</span>
+                <span className="plans__text">
+                  <span className="plans__title">{p.title}</span>
+                  <span className="plans__meta">
+                    Carpet: {p.carpet} <span aria-hidden="true">·</span> Total: {p.total}
+                  </span>
+                </span>
+                <span className="plans__tag">{p.tag}</span>
+              </button>
+            ))}
+          </div>
 
-              <div className="plan-card__body">
-                <h3 className="plan-card__title">{p.title}</h3>
-                <div className="plan-card__meta">
-                  <span>Carpet: {p.carpet}</span>
-                  <strong>Total: {p.total}</strong>
-                </div>
+          <div
+            id="plan-stage"
+            className="plans__stage"
+            role="tabpanel"
+            aria-labelledby={`plan-tab-${active}`}
+          >
+            {plans.map((p, i) => (
+              <img
+                key={p.src}
+                src={p.src}
+                alt={p.title}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                className={i === active ? 'is-active' : undefined}
+              />
+            ))}
+            <button type="button" className="plans__zoom" onClick={onOpenModal}>
+              <Maximize2 size={16} strokeWidth={1.5} aria-hidden="true" />
+              <span>Open {plan.title}</span>
+            </button>
+            <dl className="plans__specs">
+              <div>
+                <dt>Carpet</dt>
+                <dd>{plan.carpet}</dd>
               </div>
-            </div>
-          ))}
+              <div>
+                <dt>Balcony</dt>
+                <dd>{plan.balcony}</dd>
+              </div>
+              <div>
+                <dt>Total</dt>
+                <dd>{plan.total}</dd>
+              </div>
+            </dl>
+          </div>
         </div>
       </div>
     </div>

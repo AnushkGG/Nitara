@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 const amenities = [
   { src: '/assets/nitaara/amenities/co-working-space.jpg', label: 'Co-working Space' },
@@ -11,37 +11,51 @@ const amenities = [
 ];
 
 export const AmenitiesSection: React.FC = () => {
+  const [active, setActive] = useState(4);
+
   return (
     <div className="ns ns--alt">
       <div className="ns-inner">
-        <div className="ns-head ns-head--center">
-          <p className="ns-eyebrow">Lifestyle</p>
-          <h2 className="ns-title">World-Class Amenities</h2>
+        <div className="ns-head ns-head--split">
+          <div>
+            <p className="ns-eyebrow">Lifestyle</p>
+            <h2 className="ns-title">World-Class Amenities</h2>
+            <div className="ns-rule" />
+          </div>
           <p className="ns-sub">Designed for every lifestyle</p>
-          <div className="ns-rule" />
         </div>
 
-        <div className="amenity-grid">
-          {amenities.map((a) => (
-            <figure key={a.label} className="amenity">
-              <div className="amenity__media">
+        {/* Expanding gallery: the active panel opens wide, the rest stay as slim strips */}
+        <ul className="amen" data-reveal>
+          {amenities.map((a, i) => (
+            <li
+              key={a.label}
+              className={`amen__panel${i === active ? ' is-active' : ''}`}
+              onMouseEnter={() => setActive(i)}
+            >
+              <button
+                type="button"
+                className="amen__hit"
+                aria-pressed={i === active}
+                onClick={() => setActive(i)}
+                onFocus={() => setActive(i)}
+              >
                 <img src={a.src} alt={a.label} loading="lazy" />
-              </div>
-              <figcaption className="amenity__label">{a.label}</figcaption>
-            </figure>
+                <span className="amen__num">0{i + 1}</span>
+                <span className="amen__label">{a.label}</span>
+              </button>
+            </li>
           ))}
+        </ul>
 
-          {/* Sky Retreat card */}
-          <figure id="sky-retreat" className="amenity amenity--feature">
-            <div className="amenity__media">
-              <img src="/assets/nitaara/banner/desk3.jpg" alt="Level 26 Sky Retreat" loading="lazy" />
-            </div>
-            <figcaption className="amenity__label">
-              <span className="amenity__badge">Exclusive</span>
-              Level 26 Sky Retreat
-            </figcaption>
-          </figure>
-        </div>
+        {/* Sky Retreat feature */}
+        <figure id="sky-retreat" className="sky" data-reveal>
+          <img src="/assets/nitaara/banner/desk3.jpg" alt="Level 26 Sky Retreat" loading="lazy" />
+          <figcaption className="sky__caption">
+            <span className="sky__badge">Exclusive</span>
+            <span className="sky__title">Level 26 Sky Retreat</span>
+          </figcaption>
+        </figure>
       </div>
     </div>
   );

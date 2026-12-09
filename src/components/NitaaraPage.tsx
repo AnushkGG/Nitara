@@ -9,6 +9,7 @@ import { LocationSection } from "./LocationSection";
 import { RERAFooter } from "./RERAFooter";
 import { EnquiryModal, EnquiryPrefill } from "./EnquiryModal";
 import { FloorPlansModal, PlanTab } from "./FloorPlansModal";
+import { useReveal } from "../hooks/useReveal";
 export const NitaaraPage: React.FC = () => {
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryMode, setEnquiryMode] = useState<"floorplan" | "sitevisit">(
@@ -19,6 +20,7 @@ export const NitaaraPage: React.FC = () => {
   );
   const [floorPlansOpen, setFloorPlansOpen] = useState(false);
   const [floorPlansTab, setFloorPlansTab] = useState<PlanTab>("all");
+  useReveal();
 
   const openEnquiry = (
     mode: "floorplan" | "sitevisit" = "sitevisit",
@@ -40,7 +42,7 @@ export const NitaaraPage: React.FC = () => {
       <main className="nitaara-content">
         <section id="highlights">
           <HighlightsSection />
-        </section>{" "}
+        </section>
         <section id="about">
           <AboutSection />
         </section>
@@ -63,7 +65,7 @@ export const NitaaraPage: React.FC = () => {
         </section>
       </main>
 
-      <RERAFooter />
+      <RERAFooter onEnquire={() => openEnquiry("sitevisit")} />
 
       <EnquiryModal
         isOpen={enquiryOpen}

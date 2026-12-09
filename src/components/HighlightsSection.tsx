@@ -8,22 +8,52 @@ const highlights: { icon: LucideIcon; value: string; sub: string }[] = [
   { icon: CalendarDays, value: 'Possession', sub: 'Mar 2028' },
 ];
 
+/* Places from the location list, run as a slow ticker under the stats */
+const nearby = [
+  'Bhakti Shakti Metro Station',
+  'D Mart',
+  'Bhakti Shakti Garden',
+  'Old Mumbai-Pune Expressway',
+  'Cityone Mall',
+  'Akurdi Railway Station',
+  'PCCOE Engineering College',
+  'Elpro City Square Mall',
+];
+
 export const HighlightsSection: React.FC = () => {
   return (
-    <div className="stat-strip">
-      <div className="stat-strip__grid">
-        {highlights.map((h) => {
-          const Icon = h.icon;
-          return (
-            <div key={h.value} className="stat">
-              <Icon className="stat__icon" size={24} strokeWidth={1.25} aria-hidden="true" />
-              <div>
-                <strong className="stat__value">{h.value}</strong>
-                <span className="stat__sub">{h.sub}</span>
-              </div>
-            </div>
-          );
-        })}
+    <div className="hl">
+      <div className="hl__inner">
+        <ol className="hl__grid">
+          {highlights.map((h, i) => {
+            const Icon = h.icon;
+            return (
+              <li key={h.value} className="hl__cell" data-reveal style={{ '--d': `${i * 80}ms` } as React.CSSProperties}>
+                <div className="hl__top">
+                  <span className="hl__index">0{i + 1}</span>
+                  <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+                </div>
+                <strong className="hl__value">{h.value}</strong>
+                <span className="hl__sub">{h.sub}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      <div className="ticker" aria-hidden="true">
+        <div className="ticker__track">
+          {[0, 1].map((k) => (
+            <span key={k} className="ticker__set">
+              {nearby.map((n) => (
+                <span key={n} className="ticker__item">
+                  {n}
+                  <span className="ticker__dot" />
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -189,6 +189,10 @@ img {
 }
 
 /* Header */
+.top.is-solid {
+  z-index: 9995;
+}
+
 .top {
   position: fixed;
   top: 0;

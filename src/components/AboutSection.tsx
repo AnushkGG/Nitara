@@ -11,8 +11,8 @@ export const AboutSection: React.FC = () => {
   return (
     <div className="ns">
       <div className="ns-inner">
-        <div className="about-split">
-          <div>
+        <div className="bento">
+          <article className="bento__card bento__card--lead" data-reveal>
             <p className="ns-eyebrow">Developer</p>
             <h2 className="ns-title">About the Developer</h2>
             <div className="ns-rule" />
@@ -21,23 +21,29 @@ export const AboutSection: React.FC = () => {
               <strong>Success Group</strong> — Pune's most trusted real estate developers with
               decades of experience and consistently on-time delivery.
             </p>
-          </div>
+          </article>
 
-          <div className="about-partners">
+          <figure className="bento__card bento__card--logos" data-reveal style={{ '--d': '80ms' } as React.CSSProperties}>
             <img
               src="/assets/nitaara/project-by.png"
               alt="Project By – ABC Corp, Mittal Group & Success Group"
             />
-          </div>
-        </div>
+          </figure>
 
-        <div className="trust-row">
-          {badges.map((b) => {
+          {badges.map((b, i) => {
             const Icon = b.icon;
             return (
-              <div key={b.label} className="trust">
-                <Icon className="trust__icon" size={28} strokeWidth={1.25} aria-hidden="true" />
-                <p className="trust__label">{b.label}</p>
+              <div
+                key={b.label}
+                className="bento__card bento__card--trust"
+                data-reveal
+                style={{ '--d': `${160 + i * 80}ms` } as React.CSSProperties}
+              >
+                <span className="bento__icon">
+                  <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
+                </span>
+                <p className="bento__label">{b.label}</p>
+                <span className="bento__index">0{i + 1}</span>
               </div>
             );
           })}

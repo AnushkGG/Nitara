@@ -1,5 +1,5 @@
-import React from 'react';
-import { GraduationCap, ShoppingBag, TrainFront, type LucideIcon } from 'lucide-react';
+import React, { useState } from 'react';
+import { GraduationCap, MapPin, ShoppingBag, TrainFront, type LucideIcon } from 'lucide-react';
 
 const conveniences = [
   { label: 'D Mart', time: '1 min' },
@@ -44,6 +44,9 @@ const categories: LocCategory[] = [
 ];
 
 export const LocationSection: React.FC = () => {
+  const [tab, setTab] = useState(0);
+  const cat = categories[tab];
+
   return (
     <div className="ns">
       <div className="ns-inner">
@@ -53,33 +56,55 @@ export const LocationSection: React.FC = () => {
           <div className="ns-rule" />
         </div>
 
-        <div className="location-split">
-          <img
-            className="location-map"
-            src="/assets/nitaara/map.jpg"
-            alt="Nitaara Tower Location Map – Nigdi Pradhikaran, Pune"
-          />
+        <div className="loc">
+          <figure className="loc__map" data-reveal>
+            <img
+              src="/assets/nitaara/map.jpg"
+              alt="Nitaara Tower Location Map – Nigdi Pradhikaran, Pune"
+              loading="lazy"
+            />
+            <figcaption className="loc__pin">
+              <MapPin size={16} strokeWidth={1.5} aria-hidden="true" />
+              <span>Bhakti Shakti Chowk, Nigdi Pradhikaran</span>
+            </figcaption>
+          </figure>
 
-          <div className="location-cols">
-            {categories.map((cat) => {
-              const Icon = cat.icon;
-              return (
-                <div key={cat.title}>
-                  <p className="location-col__title">
+          <div className="loc__panel" data-reveal style={{ '--d': '100ms' } as React.CSSProperties}>
+            <div className="seg" role="tablist" aria-label="Nearby places">
+              {categories.map((c, i) => {
+                const Icon = c.icon;
+                return (
+                  <button
+                    key={c.title}
+                    type="button"
+                    role="tab"
+                    id={`loc-tab-${i}`}
+                    aria-selected={i === tab}
+                    aria-controls="loc-list"
+                    className="seg__btn"
+                    onClick={() => setTab(i)}
+                  >
                     <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
-                    {cat.title}
-                  </p>
-                  <ul className="location-list">
-                    {cat.items.map((item) => (
-                      <li key={item.label}>
-                        <span>{item.label}</span>
-                        <span className="location-list__time">{item.time}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
+                    <span>{c.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <ul
+              id="loc-list"
+              key={tab}
+              className="loc__list"
+              role="tabpanel"
+              aria-labelledby={`loc-tab-${tab}`}
+            >
+              {cat.items.map((item, i) => (
+                <li key={item.label} style={{ '--i': i } as React.CSSProperties}>
+                  <span>{item.label}</span>
+                  <span className="loc__time">{item.time}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
