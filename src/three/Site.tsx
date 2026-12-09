@@ -252,9 +252,6 @@ export function Site({ spec, view, motion }: { spec: TowerSpec; view: CameraView
       <mesh position={[cx,2,front-3]} onClick={e=>{e.stopPropagation();openSection("amenities")}}>
         <boxGeometry args={[13,3.6,.8]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/>
       </mesh>
-      <mesh position={[cx,spec.podiumHeight+spec.boundaries[spec.totalFloors]+2,0]} onClick={e=>{e.stopPropagation();openSection("sky-retreat")}}>
-        <boxGeometry args={[span*.65,3,9]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/>
-      </mesh>
       {[-6, -3, 3, 6].map((x) => (
         <mesh key={x} position={[cx + x * 2.1, 0.28, front - 27]} raycast={miss}>
           <sphereGeometry args={[0.16, 8, 8]} />

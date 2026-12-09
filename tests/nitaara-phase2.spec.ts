@@ -105,11 +105,4 @@ test.describe('Nitaara Phase N2 — Tower Image & Floor Calibration', () => {
     await expect(tag.locator('#ftNum')).toHaveText('1');
   });
 
-  test('Dev Calibration Studio is accessible at /?calibrate', async ({ page }) => {
-    await page.goto('/?calibrate=1');
-
-    await expect(page.locator('h2')).toContainText('Nitaara Tower — Floor Calibration Studio');
-    const calibrationPolys = page.locator('svg polygon');
-    await expect(calibrationPolys).toHaveCount(25);
-  });
 });

@@ -1272,35 +1272,6 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
         </div>
       )}
 
-      {/* Sky Retreat Ambient Card */}
-      {view === "tower" && (
-        <div
-          className="sky-retreat-ambient"
-          onClick={() => {
-            const el = document.getElementById("amenities");
-            if (el) el.scrollIntoView({ behavior: "smooth" });
-            else
-              setToastMsg(
-                "Level 26 Rooftop Sky Retreat & Pool — Nigdi Pradhikaran",
-              );
-          }}
-          role="button"
-          tabIndex={0}
-          title="Explore Level 26 Rooftop Sky Retreat & Pool"
-        >
-          <img
-            src="/assets/nitaara/banner/desk3.jpg"
-            alt="Level 26 Sky Retreat"
-          />
-          <div className="sky-retreat-ambient-label">
-            Level 26 — Sky Retreat
-            <div className="sky-retreat-ambient-sublabel">
-              Infinity Pool · Rooftop Deck
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Hero Scroll Cue */}
       {view === "tower" && (
         <div
