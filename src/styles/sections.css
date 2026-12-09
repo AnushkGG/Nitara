@@ -181,12 +181,12 @@
 /* Hero headline, top-left over the photograph */
 .hero-intro {
   position: absolute;
-  left: 32px;
+  left: 120px;
   top: 128px;
   z-index: 18;
   max-width: min(520px, 42vw);
-  color: var(--on-image);
-  text-shadow: 0 2px 24px rgba(30, 24, 16, 0.35);
+  color: #ffffff;
+  text-shadow: 0 2px 18px rgba(20, 12, 6, 0.72);
   pointer-events: none;
   transition: opacity var(--t-enter) var(--ease-out);
 }
@@ -209,11 +209,15 @@
   margin: 0;
   font-family: var(--serif);
   font-size: clamp(44px, 5vw, 76px);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 0.95;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   width: min-content; /* always "Nitaara" over "Tower" */
+}
+
+.hero-intro__name {
+  color: #f6edd9;
 }
 
 .hero-intro__rule {
@@ -225,16 +229,16 @@
 
 .hero-intro__place {
   margin: 0;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.28em;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--on-image-dim);
+  color: #ffffff;
 }
 
 @media (max-width: 760px) {
   .hero-intro {
-    left: 20px;
+    left: 88px;
     top: 144px;
     max-width: calc(100vw - 40px);
   }

@@ -1188,7 +1188,9 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
       {/* Hero headline: name, place and the two primary actions */}
       {view === "tower" && (
         <div className="hero-intro">
-          <h1 className="hero-intro__title">{project.name}</h1>
+          <h1 className="hero-intro__title">
+            <span className="hero-intro__name">Nitaara</span> Tower
+          </h1>
           <div className="hero-intro__rule" aria-hidden="true" />
           <p className="hero-intro__place">{project.location}</p>
         </div>
