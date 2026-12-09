@@ -1,5 +1,6 @@
-import { useEffect, useMemo } from "react";
-import { CanvasTexture, SRGBColorSpace, BackSide } from "three";
+import { useEffect, useMemo, useRef } from "react";
+import { useThree, useFrame } from "@react-three/fiber";
+import { Group, Mesh, MeshStandardMaterial, CanvasTexture, SRGBColorSpace, BackSide } from "three";
 import type { TowerSpec } from "./spec";
 import type { CameraView } from "./TowerScene";
 import { sceneTone } from "./look";
@@ -10,7 +11,7 @@ const miss = () => null;
 function Sky() {
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
-    canvas.width = 8;
+    canvas.width = 2048;
     canvas.height = 512;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
@@ -24,7 +25,13 @@ function Sky() {
     g.addColorStop(0.54, sceneTone.haze);
     g.addColorStop(1, sceneTone.haze);
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 8, 512);
+    ctx.fillRect(0, 0, canvas.width, 512);
+    for (let i = 0; i < 460; i++) {
+      const x = (i * 373.23) % 2048, y = 186 + 40 * Math.sin(i * 2.71) + 10 * Math.sin(x / 62);
+      ctx.strokeStyle = i % 2 ? "rgba(255,195,163,.25)" : "rgba(225,178,178,.22)";
+      ctx.lineWidth = 0.5 + i % 3 * 0.45;
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(x+18,y-4,x+34+i%28,y-3-i%5); ctx.stroke();
+    }
     const map = new CanvasTexture(canvas);
     map.colorSpace = SRGBColorSpace;
     return map;
@@ -33,7 +40,7 @@ function Sky() {
   if (!texture) return null;
 
   return (
-    <mesh frustumCulled={false} renderOrder={-2} raycast={miss}>
+    <mesh name="sunset-sky" frustumCulled={false} renderOrder={-2} raycast={miss}>
       <sphereGeometry args={[520, 32, 20]} />
       <meshBasicMaterial map={texture} side={BackSide} fog={false} depthWrite={false} />
     </mesh>
@@ -117,7 +124,7 @@ function Tree({
 
 function Sun() {
   return (
-    <group position={[-96, 36, 20]} raycast={miss}>
+    <group position={[96, 25, 120]} raycast={miss}>
       <mesh raycast={miss}>
         <sphereGeometry args={[5.2, 18, 14]} />
         <meshBasicMaterial color="#ffe7b0" fog={false} />
@@ -126,50 +133,6 @@ function Sun() {
         <sphereGeometry args={[11, 14, 10]} />
         <meshBasicMaterial color="#ffb067" transparent opacity={0.32} fog={false} depthWrite={false} />
       </mesh>
-    </group>
-  );
-}
-
-function Clouds() {
-  const map = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 256;
-    canvas.height = 128;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
-    for (const [x, y, r] of [
-      [78, 64, 48],
-      [140, 52, 58],
-      [196, 68, 40],
-    ] as const) {
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, "rgba(255, 244, 230, 0.9)");
-      g.addColorStop(1, "rgba(255, 244, 230, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    const tex = new CanvasTexture(canvas);
-    tex.colorSpace = SRGBColorSpace;
-    return tex;
-  }, []);
-  useEffect(() => () => map?.dispose(), [map]);
-  if (!map) return null;
-  const spots = [
-    [-62, 86, -8, 36],
-    [54, 92, 16, 42],
-    [-96, 62, 36, 26],
-    [88, 54, 52, 30],
-  ] as const;
-  return (
-    <group raycast={miss}>
-      {spots.map(([x, y, z, s], i) => (
-        <mesh key={i} position={[x, y, z]} raycast={miss}>
-          <planeGeometry args={[s, s * 0.42]} />
-          <meshBasicMaterial map={map} transparent depthWrite={false} side={2} fog={false} />
-        </mesh>
-      ))}
     </group>
   );
 }
@@ -206,7 +169,31 @@ function Skyline({ back }: { back: number }) {
 /**
  * Illustrative sunset elevation. The garden, fountain and skyline are not a surveyed site plan.
  */
-export function Site({ spec, view }: { spec: TowerSpec; view: CameraView }) {
+export function Site({ spec, view, motion }: { spec: TowerSpec; view: CameraView; motion: boolean }) {
+  const {gl, invalidate, scene} = useThree();
+  const jets = useRef<Group>(null);
+  const time = useRef(0);
+  const visible = useRef(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => { visible.current = entry.isIntersecting; invalidate(); });
+    observer.observe(gl.domElement);
+    const resume = () => invalidate();
+    document.addEventListener("visibilitychange", resume);
+    return () => { observer.disconnect(); document.removeEventListener("visibilitychange", resume); };
+  }, [gl, invalidate]);
+  useFrame((_, delta) => {
+    if (!motion || !visible.current || document.hidden) return;
+    time.current += Math.min(delta, .05);
+    const sky = scene.getObjectByName("sunset-sky");
+    if (sky) sky.rotation.y = time.current * .001;
+    jets.current?.children.forEach((jet,i) => { jet.scale.y = .9 + .22*Math.sin(time.current*2+i); });
+    const windows = scene.getObjectByName("window-lights") as Mesh | undefined;
+    if (windows?.material instanceof MeshStandardMaterial) windows.material.emissiveIntensity = .48 + .16*Math.sin(time.current*.15);
+    invalidate();
+  });
+  function openSection(id: string) {
+    document.getElementById(id)?.scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+  }
   const layout = useMemo(() => {
     const xs = spec.podium.map((p) => p.x);
     const zs = spec.podium.map((p) => -p.y);
@@ -232,10 +219,10 @@ export function Site({ spec, view }: { spec: TowerSpec; view: CameraView }) {
       <Sky />
 
       <Sun />
-      <Clouds />
+
 
       <mesh rotation-x={-Math.PI / 2} position-y={-0.03} receiveShadow raycast={miss}>
-        <circleGeometry args={[190, 48]} />
+        <circleGeometry args={[1200, 96]} />
         <meshStandardMaterial color={sceneTone.ground} roughness={1} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position={[cx, 0.01, front - 16]} receiveShadow raycast={miss}>
@@ -249,7 +236,7 @@ export function Site({ spec, view }: { spec: TowerSpec; view: CameraView }) {
         <meshStandardMaterial color={sceneTone.walk} roughness={0.9} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position={[cx, 0.09, front - 16]} raycast={miss}>
-        <circleGeometry args={[3.2, 20]} />
+        <circleGeometry args={[7.6, 48]} />
         <meshStandardMaterial color="#7eb8c9" roughness={0.15} metalness={0.2} />
       </mesh>
       <mesh position={[cx, 0.55, front - 16]} raycast={miss}>
@@ -257,6 +244,17 @@ export function Site({ spec, view }: { spec: TowerSpec; view: CameraView }) {
         <meshStandardMaterial color={sceneTone.stone} />
       </mesh>
 
+      <group ref={jets} position={[cx,.1,front-16]}>
+        {[-3,0,3].map(x=><mesh key={x} position={[x,.6,0]} raycast={miss}>
+          <coneGeometry args={[.14,1.2,8]}/><meshBasicMaterial color="#d6eff4" transparent opacity={.8}/>
+        </mesh>)}
+      </group>
+      <mesh position={[cx,2,front-3]} onClick={e=>{e.stopPropagation();openSection("amenities")}}>
+        <boxGeometry args={[13,3.6,.8]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/>
+      </mesh>
+      <mesh position={[cx,spec.podiumHeight+spec.boundaries[spec.totalFloors]+2,0]} onClick={e=>{e.stopPropagation();openSection("sky-retreat")}}>
+        <boxGeometry args={[span*.65,3,9]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/>
+      </mesh>
       {[-6, -3, 3, 6].map((x) => (
         <mesh key={x} position={[cx + x * 2.1, 0.28, front - 27]} raycast={miss}>
           <sphereGeometry args={[0.16, 8, 8]} />
@@ -286,6 +284,14 @@ export function Site({ spec, view }: { spec: TowerSpec; view: CameraView }) {
         </mesh>
       </group>
 
+      {[-1,1].map(side => <group key={side}>
+        <Box position={[cx+side*17,.12,front-22]} args={[15,.18,30]} color="#66834a"/>
+        <Box position={[cx+side*9,.19,front-23]} args={[1,.6,26]} color="#47613a"/>
+        <Box position={[cx+side*27,.11,front-22]} args={[2,.14,34]} color={sceneTone.walk}/>
+        <Box position={[side*68,9,maxZ+20]} args={[22,18,16]} color="#b6a390"/>
+        {Array.from({length:6},(_,i)=><Box key={i} position={[side*68,2+i*2.7,maxZ+11.9]} args={[20,1.4,.3]} color="#69808a"/>)}
+        {Array.from({length:9},(_,i)=><Tree key={i} x={side*(7+i*8)} z={maxZ+61+Math.sin(i)*6} h={7+i%4} r={4+i%3} tint={sceneTone.canopyA} kind="round"/>)}
+      </group>)}
       <Tree x={cx - 22} z={front - 18} h={16} r={6.5} tint="#2f6a3c" kind="round" />
       <Tree x={cx + 22} z={front - 16} h={14} r={5.8} tint="#3d7a48" kind="round" />
       <Tree x={cx - 34} z={front - 28} h={11} r={4.2} tint={sceneTone.canopyC} kind="palm" />
@@ -305,7 +311,7 @@ export function Site({ spec, view }: { spec: TowerSpec; view: CameraView }) {
         </mesh>
       ))}
 
-      {view !== "plan" && <Skyline back={maxZ + 36} />}
+      {view !== "plan" && <Skyline back={maxZ + 130} />}
     </group>
   );
 }

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState, useCallback } from "react";
 import { SceneErrorBoundary } from "./SceneErrorBoundary";
 import type { CameraView, TowerInteraction } from "./TowerScene";
 import type { TowerSpec } from "./spec";
@@ -6,6 +6,7 @@ import type { Look } from "./look";
 import "../styles/hero3d.css";
 
 const TowerScene = lazy(() => import("./TowerScene"));
+const ReferenceTower = lazy(() => import("./ReferenceTower"));
 
 const FailSignal: React.FC<{ onFail: () => void }> = ({ onFail }) => {
   useEffect(onFail, [onFail]);
@@ -25,15 +26,13 @@ type Props = {
 
 export const HeroTower3D: React.FC<Props> = ({
   spec,
-  view,
-  lowEnd,
-  reducedMotion,
-  look,
   interaction,
+  view, lowEnd, reducedMotion, look,
   onFail,
 }) => {
   const [ready, setReady] = useState(false);
 
+  const markReady = useCallback(() => setReady(true), []);
   return (
     <div
       className="hero3d"
@@ -44,15 +43,9 @@ export const HeroTower3D: React.FC<Props> = ({
     >
       <SceneErrorBoundary fallback={<FailSignal onFail={onFail} />}>
         <Suspense fallback={null}>
-          <TowerScene
-            spec={spec}
-            view={view}
-            lowEnd={lowEnd}
-            reducedMotion={reducedMotion}
-            look={look}
-            interaction={interaction}
-            onReady={() => setReady(true)}
-          />
+          {view === "elevation"
+            ? <ReferenceTower floors={spec.totalFloors} interaction={interaction} onReady={markReady} />
+            : <TowerScene {...{spec, view, lowEnd, reducedMotion, look, interaction}} onReady={markReady} />}
         </Suspense>
       </SceneErrorBoundary>
       {!ready && (

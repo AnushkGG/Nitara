@@ -1,3 +1,6 @@
+import { HeroTower3D } from "../three/HeroTower3D";
+import { buildTowerSpec } from "../three/spec";
+import { detectCapability } from "../three/capability";
 import React, {
   useEffect,
 
@@ -71,6 +74,11 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [portrait, setPortrait] = useState(isPortrait());
 
+  const [cap] = useState(detectCapability);
+  const [spec] = useState(buildTowerSpec);
+  const [modelView, setModelView] = useState<"elevation" | "hero">("elevation");
+  const [rendered, setRendered] = useState(cap.webgl);
+  const showImage = useCallback(() => setRendered(false), []);
   const [spoken, setSpoken] = useState("");
   const chooseFloor = useCallback((n: number) => {
     const clamped = Math.min(tower.totalFloors, Math.max(1, n));
@@ -1010,6 +1018,11 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
             </>
           )}
         </div>
+        {rendered && <HeroTower3D key={modelView} spec={spec} view={modelView} look="day" lowEnd={cap.lowEnd} reducedMotion={cap.reducedMotion} onFail={showImage}
+          interaction={{hovered: hoverFloor ? hoverFloor.n - 1 : null, selected: selectedFloor ? selectedFloor.n - 1 : null, allowOrbit:modelView === "hero",
+            onHover:i => { if (!isTouch) setHoverFloor(i === null ? null : FLOORS.find(f => f.n === i+1) ?? null); },
+            onPick:i => { const f=FLOORS.find(f=>f.n===i+1); if(f && !isBusyRef.current && view === "tower") {if(isTouch && hoverFloor?.n !== f.n) chooseFloor(f.n); else enterFloor(f);} },
+            onTagPosition:setTagPos }} />}
       </section>
 
       {/* UNIT (FLOOR KEY LAYOUT) LAYER */}
@@ -1287,6 +1300,17 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
         onInquire={(info) => handleInquire(info)}
       />
 
+      {view === "tower" && <div className="hero-mode">
+
+        {rendered && <div className="hero-mode__row" role="group" aria-label="Tower view">
+          {(["elevation", "hero"] as const).map(mode => <button key={mode} type="button"
+            className="hero-mode__btn" aria-pressed={modelView === mode}
+            onClick={() => {setHoverFloor(null); setTagPos(null); setModelView(mode);}}>
+            {mode === "elevation" ? "Elevation" : "3D model"}
+          </button>)}
+        </div>}
+        <p className="hero-mode__label">Illustrative elevation and landscape</p>
+      </div>}
       {/* Floating Action Buttons */}
       {view === "tower" && (
         <div

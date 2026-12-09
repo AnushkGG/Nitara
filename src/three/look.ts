@@ -42,7 +42,7 @@ export const lookLight: Record<
     exposure: 1.02,
     env: 0.35,
     hemi: ["#8eb4d4", "#c4845a", 0.45],
-    sun: { pos: [-1.35, 0.22, 0.2], color: "#ffb067", intensity: 2.5 },
+    sun: { pos: [1.35, 0.49, 0.2], color: "#ffb067", intensity: 2.5 },
     fill: { pos: [0.55, 0.85, -0.35], color: "#7ea0c4", intensity: 0.42 },
     ground: sceneTone.ground,
     fog: sceneTone.fog,

@@ -188,7 +188,7 @@ export function Tower({ spec, look }: { spec: TowerSpec; look: Look }) {
         metalness: 0.55,
         envMapIntensity: 1.2,
       }),
-      balcony: new THREE.MeshStandardMaterial({ color: "#d08a62", roughness: 0.62 }),
+      balcony: new THREE.MeshStandardMaterial({ color: "#efe1cc", roughness: 0.62 }),
       rail: new THREE.MeshStandardMaterial({
         color: "#e7eef2",
         roughness: 0.04,
@@ -311,7 +311,7 @@ export function Tower({ spec, look }: { spec: TowerSpec; look: Look }) {
           y: base + band.y0 + slab * 0.4,
           z: -(e.mid.y + n.y * 0.9),
           ry: e.angle,
-          sx: e.length * 0.7,
+          sx: e.length * 0.96,
           sy: 0.14,
           sz: 1.4,
         });
@@ -320,7 +320,7 @@ export function Tower({ spec, look }: { spec: TowerSpec; look: Look }) {
           y: base + band.y0 + 0.6,
           z: -(e.mid.y + n.y * 1.5),
           ry: e.angle,
-          sx: e.length * 0.7,
+          sx: e.length * 0.96,
           sy: 0.95,
           sz: 0.045,
         });

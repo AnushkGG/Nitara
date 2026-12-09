@@ -6,7 +6,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, #24507a 0%, #6e8eae 34%, #ffb067 68%, #f0b48a 100%);
+  background: url("/assets/nitaara/banner/elevation.webp") center / cover no-repeat;
 }
 
 .hero3d canvas {

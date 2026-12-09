@@ -65,7 +65,7 @@ function useShot(
     const dist = d * (view === "elevation" ? (wide ? 1.42 : 1.18) : wide ? 1.42 : 1.18);
     const focus = selected == null ? (wide ? h * 0.5 : h * 0.56) : (wide ? h * 0.5 : h * 0.56);
     return {
-      pos: new Vector3(0, wide ? h * 0.18 : h * 0.32, -dist),
+      pos: view === "hero" ? new Vector3(dist * .38, h * .56, -dist * .92) : new Vector3(0, wide ? h * 0.18 : h * 0.32, -dist),
       target: new Vector3(0, focus, 0),
       zoom: 1,
     };
@@ -278,11 +278,11 @@ function SceneContents({
         intensity={light.sun.intensity}
         castShadow={!lowEnd}
         shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-90}
-        shadow-camera-right={90}
-        shadow-camera-top={90}
-        shadow-camera-bottom={-90}
-        shadow-camera-far={h * 3}
+        shadow-camera-left={-175}
+        shadow-camera-right={175}
+        shadow-camera-top={175}
+        shadow-camera-bottom={-175}
+        shadow-camera-far={h * 6}
         shadow-bias={-0.0005}
       />
       <directionalLight
@@ -291,8 +291,8 @@ function SceneContents({
         intensity={light.fill.intensity}
       />
 
-      <fog attach="fog" args={[light.fog, 280, 680]} />
-      <Site spec={spec} view={view} />
+      <fog attach="fog" args={[light.fog, 160, 515]} />
+      <Site spec={spec} view={view} motion={!lowEnd && !reducedMotion} />
       <Tower spec={spec} look={look} />
       <FloorHighlight spec={spec} index={active} />
       <PickVolume
@@ -317,7 +317,7 @@ function SceneContents({
         <OrbitControls
           makeDefault
           enabled={interaction.selected == null}
-          enableRotate={false}
+          enableRotate={interaction.allowOrbit}
           enableZoom={false}
           enablePan={false}
           enableDamping={false}

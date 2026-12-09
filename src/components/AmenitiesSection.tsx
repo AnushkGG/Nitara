@@ -120,7 +120,7 @@ export const AmenitiesSection: React.FC = () => {
           ))}
 
           {/* Sky Retreat card */}
-          <div
+          <div id="sky-retreat"
             style={{
               position: 'relative',
               overflow: 'hidden',
