@@ -10,7 +10,7 @@ import React, {
   useCallback,
 } from "react";
 import "../styles/hero3d.css";
-import { tower } from "../data/nitaara.data";
+import { project, tower } from "../data/nitaara.data";
 import { ViewMode, Floor, Room, Transform } from "../types";
 import {
   IW,
@@ -1183,6 +1183,15 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
         onEnter={enterFloor}
         isPortrait={portrait}
       />
+
+      {/* Hero headline: name, place and the two primary actions */}
+      {view === "tower" && (
+        <div className="hero-intro">
+          <h1 className="hero-intro__title">{project.name}</h1>
+          <div className="hero-intro__rule" aria-hidden="true" />
+          <p className="hero-intro__place">{project.location}</p>
+        </div>
+      )}
 
       <Hint view={view} isCoarse={isTouch} />
       {view === "tower" && (

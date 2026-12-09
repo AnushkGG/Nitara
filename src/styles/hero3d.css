@@ -105,8 +105,8 @@
   position: absolute;
   z-index: 20;
   left: clamp(10px, 2vw, 32px);
-  top: 49%;
-  transform: translateY(-50%);
+  /* Anchored low-left, under the hero headline and above the hint */
+  bottom: 128px;
   padding: 8px;
   background: var(--surface-glass);
   border: 1px solid var(--hairline);
@@ -127,7 +127,7 @@
   list-style: none;
   margin: 0;
   padding: 0 4px;
-  max-height: min(38vh, 320px);
+  max-height: clamp(160px, calc(100vh - 600px), 320px);
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--hairline-strong) transparent;
@@ -157,6 +157,10 @@
 @media (pointer: coarse) {
   .floor-list button { min-height: 44px; }
   .floor-dock { padding: 4px; }
+}
+@media (max-width: 760px) {
+  .floor-dock { bottom: 176px; }
+  .floor-list { max-height: clamp(120px, calc(100svh - 620px), 220px); }
 }
 .visually-hidden {
   position: absolute;
