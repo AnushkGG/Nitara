@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { GraduationCap, MapPin, ShoppingBag, TrainFront, type LucideIcon } from 'lucide-react';
+import { SplitTitle } from './motion/primitives';
 
 const conveniences = [
   { label: 'D Mart', time: '1 min' },
@@ -52,7 +53,7 @@ export const LocationSection: React.FC = () => {
       <div className="ns-inner">
         <div className="ns-head">
           <p className="ns-eyebrow">Location</p>
-          <h2 className="ns-title">Prime Location Advantage</h2>
+          <SplitTitle text="Prime Location Advantage" />
           <div className="ns-rule" />
         </div>
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Maximize2 } from 'lucide-react';
+import { SplitTitle } from './motion/primitives';
 
 interface FloorPlansSectionProps {
   onOpenModal: () => void;
@@ -50,7 +51,7 @@ export const FloorPlansSection: React.FC<FloorPlansSectionProps> = ({ onOpenModa
         <div className="ns-head ns-head--split">
           <div>
             <p className="ns-eyebrow">Architectural Layouts</p>
-            <h2 className="ns-title">Floor Plans &amp; Wings</h2>
+            <SplitTitle text="Floor Plans & Wings" />
             <div className="ns-rule" />
           </div>
 
@@ -106,7 +107,7 @@ export const FloorPlansSection: React.FC<FloorPlansSectionProps> = ({ onOpenModa
               <Maximize2 size={16} strokeWidth={1.5} aria-hidden="true" />
               <span>Open {plan.title}</span>
             </button>
-            <dl className="plans__specs">
+            <dl className="plans__specs" key={active}>
               <div>
                 <dt>Carpet</dt>
                 <dd>{plan.carpet}</dd>

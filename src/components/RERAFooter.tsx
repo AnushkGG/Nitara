@@ -1,5 +1,9 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ArrowUpRight, MessageCircle, Phone } from 'lucide-react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { useScrollContainer } from '../lib/scroll';
+import { useMagnetic } from './motion/useMagnetic';
+import { SplitTitle } from './motion/primitives';
 
 interface RERAFooterProps {
   onEnquire?: () => void;
@@ -9,18 +13,25 @@ const WA_HREF =
   'https://wa.me/918600612808?text=Hello%20Nitaara%20Tower%20Sales%20Team%2C%20I%20would%20like%20to%20enquire%20about%20residences.';
 
 export const RERAFooter: React.FC<RERAFooterProps> = ({ onEnquire }) => {
+  const container = useScrollContainer();
+  const footRef = useRef<HTMLElement>(null);
+  const ctaRef = useMagnetic<HTMLButtonElement>();
+  const { scrollYProgress } = useScroll({ container, target: footRef, offset: ['start end', 'end end'] });
+  // The outlined wordmark fills with brass, left to right, as the page ends
+  const clip = useTransform(scrollYProgress, [0.45, 1], ['inset(0 100% 0 0)', 'inset(0 0% 0 0)']);
+
   return (
-    <footer className="nitaara-footer">
+    <footer className="nitaara-footer" ref={footRef}>
       <div className="footer__inner">
         {/* Closing call to action */}
         <div className="footer__cta" data-reveal>
           <div>
             <p className="footer__eyebrow">Plot No. C8, Sector No. 24</p>
-            <h2 className="footer__headline">Visit Nitaara Tower</h2>
+            <SplitTitle as="h2" className="footer__headline" text="Visit Nitaara Tower" />
           </div>
           <div className="footer__cta-actions">
             {onEnquire && (
-              <button type="button" className="footer__btn footer__btn--solid" onClick={onEnquire}>
+              <button ref={ctaRef} type="button" className="footer__btn footer__btn--solid" onClick={onEnquire}>
                 <span>Request Site Visit</span>
                 <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
@@ -77,7 +88,12 @@ export const RERAFooter: React.FC<RERAFooterProps> = ({ onEnquire }) => {
         <p className="footer__copy">© 2024 Nitaara Tower. MahaRERA P52100050692.</p>
       </div>
 
-      <p className="footer__wordmark" aria-hidden="true">Nitaara</p>
+      <div className="footer__wordmark" aria-hidden="true">
+        <span className="footer__wordmark-line">Nitaara</span>
+        <motion.span className="footer__wordmark-fill" style={{ clipPath: clip }}>
+          Nitaara
+        </motion.span>
+      </div>
     </footer>
   );
 };

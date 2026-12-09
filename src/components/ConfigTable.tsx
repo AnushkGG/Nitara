@@ -1,5 +1,8 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { motion, useScroll, useTransform, type MotionValue } from 'motion/react';
+import { useScrollContainer } from '../lib/scroll';
+import { SplitTitle } from './motion/primitives';
 
 interface ConfigTableProps {
   onEnquire: () => void;
@@ -26,14 +29,70 @@ const configs = [
   },
 ];
 
+const ResidenceCard: React.FC<{
+  row: (typeof configs)[number];
+  i: number;
+  n: number;
+  progress: MotionValue<number>;
+  onEnquire: () => void;
+}> = ({ row, i, n, progress, onEnquire }) => {
+  // Once the next card starts covering this one, it settles back and dims
+  const start = i / n;
+  const scale = useTransform(progress, [start, 1], [1, 1 - (n - 1 - i) * 0.05]);
+  const shade = useTransform(progress, [start, 1], [0, (n - 1 - i) * 0.12]);
+  const featured = i === n - 1;
+
+  return (
+    <li className="stack__slot" style={{ '--i': i } as React.CSSProperties}>
+      <motion.article
+        className={`res${featured ? ' res--featured' : ''}`}
+        style={{ scale, transformOrigin: 'top center' }}
+      >
+        <div className="res__head">
+          <span className="res__num">0{i + 1}</span>
+          <h3 className="res__type">{row.type}</h3>
+        </div>
+
+        <span className="res__price">{row.price}</span>
+
+        <dl className="res__specs">
+          <div>
+            <dt>Carpet Area</dt>
+            <dd>{row.carpet}</dd>
+          </div>
+          <div>
+            <dt>Total Area</dt>
+            <dd>{row.total}</dd>
+          </div>
+        </dl>
+
+        <button type="button" className="res__cta" onClick={onEnquire}>
+          <span>Enquire Now</span>
+          <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
+        </button>
+
+        <motion.span className="res__shade" style={{ opacity: shade }} aria-hidden="true" />
+      </motion.article>
+    </li>
+  );
+};
+
 export const ConfigTable: React.FC<ConfigTableProps> = ({ onEnquire }) => {
+  const container = useScrollContainer();
+  const listRef = useRef<HTMLUListElement>(null);
+  const { scrollYProgress } = useScroll({
+    container,
+    target: listRef,
+    offset: ['start 120px', 'end end'],
+  });
+
   return (
     <div className="ns ns--alt">
       <div className="ns-inner">
         <div className="ns-head ns-head--split">
           <div>
             <p className="ns-eyebrow">Configurations &amp; Pricing</p>
-            <h2 className="ns-title">Find Your Home</h2>
+            <SplitTitle text="Find Your Home" />
             <div className="ns-rule" />
           </div>
           <p className="ns-note ns-note--head">
@@ -41,39 +100,17 @@ export const ConfigTable: React.FC<ConfigTableProps> = ({ onEnquire }) => {
           </p>
         </div>
 
-        <ul className="res-grid">
-          {configs.map((row, i) => {
-            const featured = i === configs.length - 1;
-            return (
-              <li
-                key={row.type}
-                className={`res${featured ? ' res--featured' : ''}`}
-                data-reveal
-                style={{ '--d': `${i * 90}ms` } as React.CSSProperties}
-              >
-                <div className="res__head">
-                  <h3 className="res__type">{row.type}</h3>
-                  <span className="res__price">{row.price}</span>
-                </div>
-
-                <dl className="res__specs">
-                  <div>
-                    <dt>Carpet Area</dt>
-                    <dd>{row.carpet}</dd>
-                  </div>
-                  <div>
-                    <dt>Total Area</dt>
-                    <dd>{row.total}</dd>
-                  </div>
-                </dl>
-
-                <button type="button" className="res__cta" onClick={onEnquire}>
-                  <span>Enquire Now</span>
-                  <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
-                </button>
-              </li>
-            );
-          })}
+        <ul className="stack" ref={listRef}>
+          {configs.map((row, i) => (
+            <ResidenceCard
+              key={row.type}
+              row={row}
+              i={i}
+              n={configs.length}
+              progress={scrollYProgress}
+              onEnquire={onEnquire}
+            />
+          ))}
         </ul>
       </div>
     </div>
