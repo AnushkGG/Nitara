@@ -218,7 +218,7 @@ export default function TowerScene({ onReady, ...props }: Props) {
   return (
     <Canvas
       frameloop="demand"
-      dpr={lowEnd ? [1, 1.25] : [1, 1.75]}
+      dpr={lowEnd ? [1, 1] : [1, 1.25]}
       gl={{
         antialias: !lowEnd,
         alpha: false,
@@ -277,7 +277,7 @@ function SceneContents({
         color={light.sun.color}
         intensity={light.sun.intensity}
         castShadow={!lowEnd}
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[512, 512]}
         shadow-camera-left={-175}
         shadow-camera-right={175}
         shadow-camera-top={175}

@@ -52,14 +52,16 @@ function Box({
   args,
   color,
   roughness = 0.92,
+  shadow = true,
 }: {
   position: [number, number, number];
   args: [number, number, number];
   color: string;
   roughness?: number;
+  shadow?: boolean;
 }) {
   return (
-    <mesh position={position} castShadow receiveShadow raycast={miss}>
+    <mesh position={position} castShadow={shadow} receiveShadow={shadow} raycast={miss}>
       <boxGeometry args={args} />
       <meshStandardMaterial color={color} roughness={roughness} metalness={0} />
     </mesh>
@@ -156,6 +158,7 @@ function Skyline({ back }: { back: number }) {
           position={[x, h / 2, back + dz]}
           args={[w, h, w * 0.5]}
           color={i % 2 ? "#6a5864" : "#8d7368"}
+          shadow={false}
         />
       ))}
       <mesh position={[0, 5, back + 42]} scale={[170, 9, 26]} raycast={miss}>
@@ -174,22 +177,40 @@ export function Site({ spec, view, motion }: { spec: TowerSpec; view: CameraView
   const jets = useRef<Group>(null);
   const time = useRef(0);
   const visible = useRef(false);
+  const scrolling = useRef(false);
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => { visible.current = entry.isIntersecting; invalidate(); });
+    const observer = new IntersectionObserver(([entry]) => { visible.current = entry.isIntersecting; });
     observer.observe(gl.domElement);
-    const resume = () => invalidate();
-    document.addEventListener("visibilitychange", resume);
-    return () => { observer.disconnect(); document.removeEventListener("visibilitychange", resume); };
-  }, [gl, invalidate]);
+    const scroller = gl.domElement.closest(".nitaara-page");
+    let scrollTimer = 0;
+    const onScroll = () => {
+      scrolling.current = true;
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => { scrolling.current = false; }, 160);
+    };
+    scroller?.addEventListener("scroll", onScroll, { passive: true });
+    scroller?.addEventListener("wheel", onScroll, { passive: true });
+    // Redraw the fountain and clouds about 12 times a second, and never while the page is scrolling.
+    const timer = window.setInterval(() => {
+      if (!motion || !visible.current || scrolling.current || document.hidden) return;
+      invalidate();
+    }, 80);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+      window.clearTimeout(scrollTimer);
+      scroller?.removeEventListener("scroll", onScroll);
+      scroller?.removeEventListener("wheel", onScroll);
+    };
+  }, [gl, invalidate, motion]);
   useFrame((_, delta) => {
-    if (!motion || !visible.current || document.hidden) return;
-    time.current += Math.min(delta, .05);
+    if (!motion || !visible.current || scrolling.current || document.hidden) return;
+    time.current += Math.min(delta, 0.1);
     const sky = scene.getObjectByName("sunset-sky");
     if (sky) sky.rotation.y = time.current * .001;
     jets.current?.children.forEach((jet,i) => { jet.scale.y = .9 + .22*Math.sin(time.current*2+i); });
     const windows = scene.getObjectByName("window-lights") as Mesh | undefined;
     if (windows?.material instanceof MeshStandardMaterial) windows.material.emissiveIntensity = .48 + .16*Math.sin(time.current*.15);
-    invalidate();
   });
   function openSection(id: string) {
     document.getElementById(id)?.scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
