@@ -13,9 +13,9 @@ interface Highlight {
 const highlights: Highlight[] = [
   {
     icon: Building2,
-    value: 'G + 25 Floors',
-    sub: '+ Sky Terrace',
-    animated: <>G + <Counter to={25} /> Floors</>,
+    value: 'High-Rise Tower',
+    sub: '+ Rooftop Sky Retreat',
+    animated: <>High-Rise Tower</>,
   },
   {
     icon: Home,
@@ -57,7 +57,7 @@ export const HighlightsSection: React.FC = () => {
           <p className="ns-eyebrow">Nitaara Tower</p>
           <ScrollWords
             className="hl__statement"
-            text="Twenty-five floors of 3 & 4 BHK residences and a Level 26 Sky Retreat, rising over Bhakti Shakti Chowk in Nigdi Pradhikaran."
+            text="3 & 4 BHK residences and a rooftop Sky Retreat, rising over Bhakti Shakti Chowk in Nigdi Pradhikaran."
           />
         </div>
 

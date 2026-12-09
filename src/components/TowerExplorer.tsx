@@ -888,7 +888,7 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
         scrollToId(el.id);
       } else {
         setToastMsg(
-          "Level 26 Rooftop Sky Retreat & Infinity Pool — 7 Luxury Lifestyle Amenities.",
+          "Rooftop Sky Retreat & Infinity Pool, plus podium-level lifestyle amenities.",
         );
       }
     } else if (section === "configurations") {
@@ -1326,8 +1326,8 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
       />
 
       <div className="disclaimer">
-        Concept prototype — not an official website. All details are tentative
-        and subject to revision. MahaRERA&nbsp;P52100050692.
+        Unofficial concept preview, not by the developer. Floor count and all
+        details are illustrative. MahaRERA&nbsp;P52100050692.
       </div>
     </div>
   );

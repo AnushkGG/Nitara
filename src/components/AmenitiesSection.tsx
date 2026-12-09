@@ -15,7 +15,7 @@ const stops = [
   { time: '17:00', period: 'Golden hour', label: 'Senior Citizen Sit-out', src: A + 'senior-citizen-sitout-area.jpg', bg: '#ecd3b0', sun: '#e9a764', ink: '#2a2620' },
   { time: '18:00', period: 'Evening', label: 'Gym & Fitness', src: A + 'gym.jpg', bg: '#dfbd98', sun: '#e08b55', ink: '#2a2620' },
   { time: '19:30', period: 'Dusk', label: 'Indoor Games Arena', src: A + 'indoor-games.jpg', bg: '#4f3f35', sun: '#c96a45', ink: '#f4efe6' },
-  { time: '20:30', period: 'Night', label: 'Level 26 Sky Retreat', src: '/assets/nitaara/banner/desk3.jpg', bg: '#1f1c17', sun: '#7d693b', ink: '#f4efe6', exclusive: true },
+  { time: '20:30', period: 'Night', label: 'Rooftop Sky Retreat', src: '/assets/nitaara/banner/desk3.jpg', bg: '#1f1c17', sun: '#7d693b', ink: '#f4efe6', exclusive: true },
 ];
 
 const n = stops.length;

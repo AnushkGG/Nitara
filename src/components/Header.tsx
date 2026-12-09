@@ -78,6 +78,10 @@ export const Header: React.FC<HeaderProps> = ({ onInquire, onNavigate }) => {
   const cur = (key: string) => (active === key ? { 'aria-current': 'true' as const } : {});
 
   return (
+    <>
+    <div className="concept-banner" role="note">
+      Unofficial concept preview, not by the developer
+    </div>
     <header className={`top${scrolled ? ' is-solid' : ''}`} role="banner">
       <div className="brand">
         <img
@@ -145,5 +149,6 @@ export const Header: React.FC<HeaderProps> = ({ onInquire, onNavigate }) => {
         </a>
       </nav>
     </header>
+    </>
   );
 };

@@ -241,7 +241,7 @@
 @media (max-width: 760px) {
   .hero-intro {
     left: 104px;
-    top: 144px;
+    top: calc(144px + var(--concept-banner-h, 0px));
     max-width: calc(100vw - 124px);
   }
 
@@ -268,7 +268,7 @@
 /* Short phones (e.g. 667px tall): tighten the headline so the floor list fits */
 @media (max-width: 760px) and (max-height: 720px) {
   .hero-intro {
-    top: 148px;
+    top: calc(148px + var(--concept-banner-h, 0px));
   }
 
   .hero-intro__title {

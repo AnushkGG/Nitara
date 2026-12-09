@@ -90,7 +90,7 @@
 
 @media (max-width: 760px) {
   .hero-mode {
-    top: 76px;
+    top: calc(76px + var(--concept-banner-h, 0px));
     right: 12px;
     max-width: 200px;
   }

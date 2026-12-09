@@ -74,7 +74,7 @@ const PLANS: PlanItem[] = [
     config: 'Wing & Core',
     carpetArea: 'All 3 Flats',
     balconyArea: '3 High-Speed Lifts',
-    totalArea: 'G + 25 Residential Slabs',
+    totalArea: 'Typical Floor Layout',
     price: 'Key Layout Schedule',
     terraceNote: 'Depicts architectural layout, 2 fire staircases, and podium gardens',
   },

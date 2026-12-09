@@ -82,10 +82,17 @@ export const RERAFooter: React.FC<RERAFooterProps> = ({ onEnquire }) => {
         <p className="footer__disclaimer">
           All Details in this Website are for easy information &amp; concept purposes only, and do
           not form part of the Agreement. This Website is Tentative &amp; Developers Reserve the
-          right to make variations and Modification. | Concept prototype — not an official website.
+          right to make variations and Modification.
+          <br />
+          <strong>
+            Unofficial concept preview, not by the developer. This page is not published by or
+            affiliated with the developers of Nitaara Tower. Floor count and specifications are
+            illustrative; verify every detail on the MahaRERA portal (P52100050692) and with the
+            developer.
+          </strong>
         </p>
 
-        <p className="footer__copy">© 2024 Nitaara Tower. MahaRERA P52100050692.</p>
+        <p className="footer__copy">Unofficial concept preview · MahaRERA P52100050692</p>
       </div>
 
       <div className="footer__wordmark" aria-hidden="true">

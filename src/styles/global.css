@@ -1225,3 +1225,44 @@ section[id] {
 #tower-hero {
   scroll-margin-top: 0;
 }
+
+/* Unofficial-preview banner: always visible above the fixed header */
+:root {
+  --concept-banner-h: 28px;
+}
+
+.concept-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  height: var(--concept-banner-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  background: #1f1c17;
+  color: #ecd8a8;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top {
+  top: var(--concept-banner-h);
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+@media (max-width: 760px) {
+  .concept-banner {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+  }
+}

@@ -599,31 +599,6 @@
   }
 }
 
-.plans__zoom {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 16px;
-  font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text);
-  background: var(--surface-glass);
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  backdrop-filter: blur(8px);
-  cursor: pointer;
-  transition: border-color var(--t-fast) var(--ease-out);
-}
-
-.plans__zoom:hover {
-  border-color: var(--accent-line);
-}
-
 .plans__specs {
   position: absolute;
   left: 0;
@@ -682,16 +657,6 @@
 
   .plans__specs > div {
     padding: 0 12px;
-  }
-
-  .plans__zoom span {
-    display: none;
-  }
-
-  .plans__zoom {
-    width: 40px;
-    padding: 0;
-    justify-content: center;
   }
 }
 

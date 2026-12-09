@@ -103,10 +103,6 @@ export const FloorPlansSection: React.FC<FloorPlansSectionProps> = ({ onOpenModa
                 className={i === active ? 'is-active' : undefined}
               />
             ))}
-            <button type="button" className="plans__zoom" onClick={onOpenModal} aria-label={`Open ${plan.title} full screen`}>
-              <Maximize2 size={16} strokeWidth={1.5} aria-hidden="true" />
-              <span>Open {plan.title}</span>
-            </button>
             <dl className="plans__specs" key={active}>
               <div>
                 <dt>Carpet</dt>
