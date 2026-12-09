@@ -181,12 +181,14 @@
 /* Hero headline, top-left over the photograph */
 .hero-intro {
   position: absolute;
-  left: 120px;
+  left: 168px;
   top: 128px;
   z-index: 18;
   max-width: min(520px, 42vw);
   color: #ffffff;
-  text-shadow: 0 2px 18px rgba(20, 12, 6, 0.72);
+  text-shadow:
+    0 1px 2px rgba(20, 12, 6, 0.55),
+    0 2px 22px rgba(20, 12, 6, 0.78);
   pointer-events: none;
   transition: opacity var(--t-enter) var(--ease-out);
 }
@@ -199,7 +201,7 @@
   z-index: -1;
   background: radial-gradient(
     ellipse 60% 55% at 35% 45%,
-    rgba(30, 24, 16, 0.38),
+    rgba(30, 24, 16, 0.5),
     transparent 72%
   );
   pointer-events: none;
@@ -217,20 +219,20 @@
 }
 
 .hero-intro__name {
-  color: #f6edd9;
+  color: #ecd8a8; /* cream, warm enough to read apart from white "Tower" */
 }
 
 .hero-intro__rule {
   width: 56px;
-  height: 1px;
+  height: 2px;
   margin: 24px 0 16px;
-  background: var(--on-image-dim);
+  background: #ecd8a8;
 }
 
 .hero-intro__place {
   margin: 0;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: #ffffff;
@@ -238,9 +240,9 @@
 
 @media (max-width: 760px) {
   .hero-intro {
-    left: 88px;
+    left: 104px;
     top: 144px;
-    max-width: calc(100vw - 40px);
+    max-width: calc(100vw - 124px);
   }
 
   .hero-intro__title {
