@@ -92,20 +92,16 @@ export const LocationSection: React.FC = () => {
               })}
             </div>
 
-            <ul
-              id="loc-list"
-              key={tab}
-              className="loc__list"
-              role="tabpanel"
-              aria-labelledby={`loc-tab-${tab}`}
-            >
+            <div id="loc-list" role="tabpanel" aria-labelledby={`loc-tab-${tab}`}>
+              <ul key={tab} className="loc__list">
               {cat.items.map((item, i) => (
                 <li key={item.label} style={{ '--i': i } as React.CSSProperties}>
                   <span>{item.label}</span>
                   <span className="loc__time">{item.time}</span>
                 </li>
               ))}
-            </ul>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
