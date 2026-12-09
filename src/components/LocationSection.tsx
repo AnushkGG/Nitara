@@ -1,4 +1,5 @@
 import React from 'react';
+import { GraduationCap, ShoppingBag, TrainFront, type LucideIcon } from 'lucide-react';
 
 const conveniences = [
   { label: 'D Mart', time: '1 min' },
@@ -32,141 +33,53 @@ const schools = [
 
 interface LocCategory {
   title: string;
-  icon: string;
+  icon: LucideIcon;
   items: { label: string; time: string }[];
 }
 
 const categories: LocCategory[] = [
-  { title: 'Conveniences', icon: '🛒', items: conveniences },
-  { title: 'Transit & Connectivity', icon: '🚇', items: transit },
-  { title: 'Schools & Colleges', icon: '🎓', items: schools },
+  { title: 'Conveniences', icon: ShoppingBag, items: conveniences },
+  { title: 'Transit & Connectivity', icon: TrainFront, items: transit },
+  { title: 'Schools & Colleges', icon: GraduationCap, items: schools },
 ];
 
 export const LocationSection: React.FC = () => {
   return (
-    <div
-      style={{
-        background: '#22211f',
-        padding: '80px 24px',
-      }}
-    >
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <p
-          style={{
-            fontSize: '12px',
-            letterSpacing: '0.22em',
-            textTransform: 'uppercase',
-            color: '#c59b3c',
-            marginBottom: '8px',
-          }}
-        >
-          Location
-        </p>
-        <h2
-          style={{
-            fontFamily: '"Tw Cen MT", Georgia, serif',
-            fontSize: 'clamp(28px, 4vw, 48px)',
-            color: '#ffffff',
-            marginBottom: '8px',
-            letterSpacing: '0.02em',
-          }}
-        >
-          Prime Location Advantage
-        </h2>
-        <div
-          style={{
-            width: '60px',
-            height: '2px',
-            background: '#c59b3c',
-            margin: '16px 0 40px',
-          }}
-        />
+    <div className="ns">
+      <div className="ns-inner">
+        <div className="ns-head">
+          <p className="ns-eyebrow">Location</p>
+          <h2 className="ns-title">Prime Location Advantage</h2>
+          <div className="ns-rule" />
+        </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.5fr)',
-            gap: '48px',
-            alignItems: 'start',
-          }}
-          className="location-layout"
-        >
-          {/* Map image */}
-          <div>
-            <img
-              src="/assets/nitaara/map.jpg"
-              alt="Nitaara Tower Location Map – Nigdi Pradhikaran, Pune"
-              style={{
-                width: '100%',
-                borderRadius: '8px',
-                border: '1px solid rgba(197, 155, 60, 0.25)',
-                objectFit: 'cover',
-              }}
-            />
-          </div>
+        <div className="location-split">
+          <img
+            className="location-map"
+            src="/assets/nitaara/map.jpg"
+            alt="Nitaara Tower Location Map – Nigdi Pradhikaran, Pune"
+          />
 
-          {/* Connectivity columns */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-              gap: '32px',
-            }}
-          >
-            {categories.map((cat) => (
-              <div key={cat.title}>
-                <p
-                  style={{
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
-                    color: '#c59b3c',
-                    marginBottom: '16px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
-                >
-                  <span>{cat.icon}</span> {cat.title}
-                </p>
-                <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                  {cat.items.map((item, j) => (
-                    <li
-                      key={j}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'baseline',
-                        padding: '7px 0',
-                        borderBottom: '1px solid rgba(255,255,255,0.06)',
-                        gap: '8px',
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontSize: '13px',
-                          color: 'rgba(255,255,255,0.75)',
-                          flex: 1,
-                        }}
-                      >
-                        {item.label}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: '11px',
-                          color: '#c59b3c',
-                          fontWeight: 600,
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {item.time}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="location-cols">
+            {categories.map((cat) => {
+              const Icon = cat.icon;
+              return (
+                <div key={cat.title}>
+                  <p className="location-col__title">
+                    <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
+                    {cat.title}
+                  </p>
+                  <ul className="location-list">
+                    {cat.items.map((item) => (
+                      <li key={item.label}>
+                        <span>{item.label}</span>
+                        <span className="location-list__time">{item.time}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

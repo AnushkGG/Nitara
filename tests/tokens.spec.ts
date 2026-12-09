@@ -7,24 +7,26 @@ test.describe('Foundations & Tokens', () => {
     const bodyBg = await page.evaluate(() => {
       return window.getComputedStyle(document.body).backgroundColor;
     });
-    // Supports either legacy or Nitaara palette (#22211f = rgb(34, 33, 31))
-    expect(['rgb(7, 11, 20)', 'rgb(34, 33, 31)']).toContain(bodyBg);
+    // Ivory theme background (#f4efe6)
+    expect(bodyBg).toBe('rgb(244, 239, 230)');
 
     const bodyColor = await page.evaluate(() => {
       return window.getComputedStyle(document.body).color;
     });
-    expect(['rgb(244, 239, 230)', 'rgb(255, 255, 255)']).toContain(bodyColor);
+    // Primary text (#2a2620)
+    expect(bodyColor).toBe('rgb(42, 38, 32)');
 
     const wordmarkFont = await page.evaluate(() => {
       const el = document.querySelector('.word') || document.querySelector('.brand') || document.body;
       return el ? window.getComputedStyle(el).fontFamily : '';
     });
-    expect(wordmarkFont.toLowerCase()).toMatch(/cormorant garamond|cinzel|tw cen mt|twcenmt|roboto/);
+    expect(wordmarkFont.toLowerCase()).toMatch(/cormorant garamond|manrope/);
 
     const ctaBg = await page.evaluate(() => {
       const el = document.querySelector('.nav .cta');
       return el ? window.getComputedStyle(el).backgroundColor : '';
     });
-    expect(['rgb(244, 239, 230)', 'rgb(197, 155, 60)', 'rgb(255, 255, 255)']).toContain(ctaBg);
+    // Antique brass accent (#7d693b)
+    expect(ctaBg).toBe('rgb(125, 105, 59)');
   });
 });

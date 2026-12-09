@@ -1,29 +1,78 @@
 :root {
-  /* Nitaara Tower Builder Identity Tokens */
-  --nitaara-gold: #c59b3c;
-  --nitaara-gold-hover: #d4af37;
-  --nitaara-gold-dark: #9c7728;
-  --nitaara-bg-dark: #22211f;
-  --nitaara-bg-surface: #2b2a28;
-  --nitaara-bg-surface-elevated: #363532;
-  --nitaara-text-primary: #ffffff;
-  --nitaara-text-secondary: #e0deda;
-  --nitaara-text-muted: #aaaaaa;
+  /* ── Surfaces: warm ivory and sand ─────────────────────────────── */
+  --bg: #f4efe6;
+  --bg-alt: #ebe4d6;
+  --surface: #faf7f1;
+  --surface-glass: rgba(250, 247, 241, 0.92);
 
-  /* App Theme Compatibility Mappings */
-  --ink: #ffffff;
-  --ink-dim: rgba(255, 255, 255, 0.75);
-  --ink-faint: rgba(255, 255, 255, 0.45);
-  --night: #22211f;
-  --panel: rgba(34, 33, 31, 0.92);
-  --line: rgba(197, 155, 60, 0.25);
-  --gold: #c59b3c;
-  --dot: #c59b3c;
-  --ok: #c59b3c;
-  --hold: #e8b86b;
-  --sold: #787571;
-  --serif: "Tw Cen MT", "TwCenMT", "Cinzel", Georgia, serif;
-  --sans: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* ── Text roles ─────────────────────────────────────────────────── */
+  --text: #2a2620;
+  --text-2: #5c554a;
+  --text-3: #655d51;
+  --hairline: rgba(42, 38, 32, 0.12);
+  --hairline-strong: rgba(42, 38, 32, 0.22);
+
+  /* ── Accent: antique brass (white text on it is 5.3:1) ─────────── */
+  --accent: #7d693b;
+  --accent-hover: #6a5932;
+  --accent-soft: rgba(125, 105, 59, 0.12);
+  --accent-line: rgba(125, 105, 59, 0.45);
+
+  /* ── Text over photography (hero, room view) only ──────────────── */
+  --on-image: #ffffff;
+  --on-image-dim: rgba(255, 255, 255, 0.82);
+  --on-image-faint: rgba(255, 255, 255, 0.6);
+
+  /* ── Unit status ────────────────────────────────────────────────── */
+  --ok: #6f7d4e;
+  --hold: #a3803a;
+  --sold: #8f897e;
+
+  /* ── Shape, depth, spacing ──────────────────────────────────────── */
+  --r-sm: 2px;
+  --r-md: 6px;
+  --r-lg: 10px;
+  --shadow: 0 8px 24px rgba(42, 38, 32, 0.08);
+  --shadow-lift: 0 16px 40px rgba(42, 38, 32, 0.14);
+  --section-y: 96px;
+  --section-x: 32px;
+  --content-max: 1200px;
+
+  /* ── Type ───────────────────────────────────────────────────────── */
+  --serif: "Cormorant Garamond", "Cormorant", Georgia, serif;
+  --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* ── Motion: one curve, two durations ───────────────────────────── */
   --ease: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 0.15s;
+  --t-enter: 0.3s;
+
+  /* ── Legacy names, remapped so older rules read in the new theme ── */
+  --nitaara-gold: var(--accent);
+  --nitaara-gold-hover: var(--accent-hover);
+  --nitaara-gold-dark: var(--accent-hover);
+  --nitaara-bg-dark: var(--bg);
+  --nitaara-bg-surface: var(--surface);
+  --nitaara-bg-surface-elevated: var(--surface);
+  --nitaara-text-primary: var(--text);
+  --nitaara-text-secondary: var(--text-2);
+  --nitaara-text-muted: var(--text-3);
+  --gold: var(--accent);
+  --dot: var(--accent);
+  --line: var(--hairline);
+  --panel: var(--surface-glass);
+  /* --ink / --night keep their "light text over imagery" meaning */
+  --ink: var(--on-image);
+  --ink-dim: var(--on-image-dim);
+  --ink-faint: var(--on-image-faint);
+  --night: #2a2620;
+  --inv: 1;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --section-y: 64px;
+    --section-x: 20px;
+  }
 }

@@ -12,179 +12,35 @@ const amenities = [
 
 export const AmenitiesSection: React.FC = () => {
   return (
-    <div
-      style={{
-        background: '#1a1918',
-        padding: '80px 24px',
-      }}
-    >
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <p
-          style={{
-            fontSize: '12px',
-            letterSpacing: '0.22em',
-            textTransform: 'uppercase',
-            color: '#c59b3c',
-            marginBottom: '8px',
-          }}
-        >
-          Lifestyle
-        </p>
-        <h2
-          style={{
-            fontFamily: '"Tw Cen MT", Georgia, serif',
-            fontSize: 'clamp(28px, 4vw, 48px)',
-            color: '#ffffff',
-            marginBottom: '8px',
-            letterSpacing: '0.02em',
-          }}
-        >
-          World-Class Amenities
-        </h2>
-        <p
-          style={{
-            fontSize: '16px',
-            color: 'rgba(255,255,255,0.6)',
-          }}
-        >
-          Designed for every lifestyle
-        </p>
-        <div
-          style={{
-            width: '60px',
-            height: '2px',
-            background: '#c59b3c',
-            margin: '16px 0 40px',
-          }}
-        />
+    <div className="ns ns--alt">
+      <div className="ns-inner">
+        <div className="ns-head ns-head--center">
+          <p className="ns-eyebrow">Lifestyle</p>
+          <h2 className="ns-title">World-Class Amenities</h2>
+          <p className="ns-sub">Designed for every lifestyle</p>
+          <div className="ns-rule" />
+        </div>
 
-        {/* Grid of amenity images */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-            gap: '16px',
-          }}
-        >
-          {amenities.map((a, i) => (
-            <div
-              key={i}
-              style={{
-                position: 'relative',
-                overflow: 'hidden',
-                borderRadius: '4px',
-                aspectRatio: '4/3',
-                background: '#2a2926',
-              }}
-            >
-              <img
-                src={a.src}
-                alt={a.label}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  transition: 'transform 0.4s ease',
-                }}
-                onMouseEnter={(e) =>
-                  ((e.currentTarget as HTMLImageElement).style.transform = 'scale(1.05)')
-                }
-                onMouseLeave={(e) =>
-                  ((e.currentTarget as HTMLImageElement).style.transform = 'scale(1)')
-                }
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  padding: '28px 16px 14px',
-                  background: 'linear-gradient(transparent, rgba(15,14,12,0.85))',
-                  pointerEvents: 'none',
-                }}
-              >
-                <p
-                  style={{
-                    color: '#ffffff',
-                    fontSize: '14px',
-                    fontWeight: 600,
-                    letterSpacing: '0.06em',
-                    margin: 0,
-                  }}
-                >
-                  {a.label}
-                </p>
+        <div className="amenity-grid">
+          {amenities.map((a) => (
+            <figure key={a.label} className="amenity">
+              <div className="amenity__media">
+                <img src={a.src} alt={a.label} loading="lazy" />
               </div>
-            </div>
+              <figcaption className="amenity__label">{a.label}</figcaption>
+            </figure>
           ))}
 
           {/* Sky Retreat card */}
-          <div id="sky-retreat"
-            style={{
-              position: 'relative',
-              overflow: 'hidden',
-              borderRadius: '4px',
-              aspectRatio: '4/3',
-              background: '#2a2926',
-              border: '1px solid rgba(197, 155, 60, 0.5)',
-            }}
-          >
-            <img
-              src="/assets/nitaara/banner/desk3.jpg"
-              alt="Level 26 Sky Retreat"
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                transition: 'transform 0.4s ease',
-              }}
-              onMouseEnter={(e) =>
-                ((e.currentTarget as HTMLImageElement).style.transform = 'scale(1.05)')
-              }
-              onMouseLeave={(e) =>
-                ((e.currentTarget as HTMLImageElement).style.transform = 'scale(1)')
-              }
-            />
-            <div
-              style={{
-                position: 'absolute',
-                bottom: 0,
-                left: 0,
-                right: 0,
-                padding: '28px 16px 14px',
-                background: 'linear-gradient(transparent, rgba(15,14,12,0.88))',
-                pointerEvents: 'none',
-              }}
-            >
-              <span
-                style={{
-                  display: 'inline-block',
-                  background: '#c59b3c',
-                  color: '#22211f',
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
-                  padding: '3px 8px',
-                  marginBottom: '6px',
-                }}
-              >
-                Exclusive
-              </span>
-              <p
-                style={{
-                  color: '#ffffff',
-                  fontSize: '14px',
-                  fontWeight: 600,
-                  letterSpacing: '0.06em',
-                  margin: 0,
-                }}
-              >
-                Level 26 Sky Retreat
-              </p>
+          <figure id="sky-retreat" className="amenity amenity--feature">
+            <div className="amenity__media">
+              <img src="/assets/nitaara/banner/desk3.jpg" alt="Level 26 Sky Retreat" loading="lazy" />
             </div>
-          </div>
+            <figcaption className="amenity__label">
+              <span className="amenity__badge">Exclusive</span>
+              Level 26 Sky Retreat
+            </figcaption>
+          </figure>
         </div>
       </div>
     </div>

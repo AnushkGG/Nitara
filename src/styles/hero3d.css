@@ -18,9 +18,9 @@
   inset: 0;
   display: grid;
   place-items: center;
-  color: var(--ink-faint);
-  font-size: 12px;
-  letter-spacing: 0.2em;
+  color: var(--on-image-dim);
+  font-size: 11px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   pointer-events: none;
 }
@@ -39,42 +39,48 @@
 
 .hero-mode__row {
   display: flex;
-  border: 1px solid rgba(197, 155, 60, 0.4);
-  background: rgba(22, 21, 18, 0.82);
+  padding: 3px;
+  gap: 2px;
+  background: var(--surface-glass);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow);
   backdrop-filter: blur(8px);
 }
 
 .hero-mode__btn {
-  padding: 7px 12px;
+  padding: 8px 12px;
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ink-dim);
+  color: var(--text-2);
   background: transparent;
   border: 0;
+  border-radius: var(--r-sm);
   cursor: pointer;
   transition:
-    color 0.2s ease,
-    background 0.2s ease;
+    color var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out);
 }
 
 .hero-mode__btn:hover,
 .hero-mode__btn:focus-visible {
-  color: var(--ink);
+  color: var(--text);
 }
 
 .hero-mode__btn[aria-pressed="true"] {
-  color: #1a1918;
-  background: var(--gold);
+  color: #ffffff;
+  background: var(--accent);
 }
 
 .hero-mode__label {
   margin: 0;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.4;
   text-align: right;
-  color: var(--ink-faint);
+  color: var(--on-image-dim);
+  text-shadow: 0 1px 8px rgba(30, 24, 16, 0.5);
 }
 
 [data-view]:not([data-view="tower"]) .hero-mode {
@@ -102,17 +108,56 @@
   top: 49%;
   transform: translateY(-50%);
   padding: 8px;
-  background: rgba(34, 33, 31, 0.92);
-  border: 1px solid rgba(197, 155, 60, 0.45);
-  border-radius: 16px;
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+  background: var(--surface-glass);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lift);
+  backdrop-filter: blur(8px);
 }
-.floor-caption { display:block; padding:7px 4px 12px; text-align:center; color:#edddb9; font:600 9px/1.2 sans-serif; text-transform:uppercase; letter-spacing:.16em }
-.floor-list { list-style:none; margin:0; padding:0 3px; max-height: min(38vh,320px); overflow:auto; scrollbar-width:thin; scrollbar-color:#94856a transparent }
-.floor-list button { width:44px; min-height:38px; border:0; border-radius:8px; background:transparent; color:#f1ece1; font:16px Georgia,serif; cursor:pointer; font-variant-numeric:tabular-nums }
-.floor-list button:hover,.floor-list button:focus-visible { background:rgba(197, 155, 60, 0.18); outline:1px solid #c59b3c; outline-offset:-2px }
-.floor-list button[aria-current="true"] { background:#c59b3c; color:#22211f }
-@media(pointer:coarse){.floor-list button{min-height:44px}.floor-dock{padding:5px}}
+.floor-caption {
+  display: block;
+  padding: 8px 4px 12px;
+  text-align: center;
+  color: var(--text-3);
+  font: 600 9px/1.2 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+.floor-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 4px;
+  max-height: min(38vh, 320px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline-strong) transparent;
+}
+.floor-list button {
+  width: 44px;
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text);
+  font: 400 18px var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+.floor-list button:hover,
+.floor-list button:focus-visible {
+  background: var(--accent-soft);
+  outline: 1px solid var(--accent-line);
+  outline-offset: -2px;
+}
+.floor-list button[aria-current="true"] {
+  background: var(--accent);
+  color: #ffffff;
+}
+@media (pointer: coarse) {
+  .floor-list button { min-height: 44px; }
+  .floor-dock { padding: 4px; }
+}
 .visually-hidden {
   position: absolute;
   width: 1px;

@@ -1,4 +1,5 @@
 import { HeroTower3D } from "../three/HeroTower3D";
+import { LayoutGrid, MapPin } from "lucide-react";
 import { buildTowerSpec } from "../three/spec";
 import { detectCapability } from "../three/capability";
 import React, {
@@ -1111,76 +1112,26 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
         {/* Level 3 Floating CAD Info & Zoom Controls */}
         {view === "room" && selectedFloor && activeUnitDetails && (
           <>
-            <div
-              className="cad-caption-badge"
-              style={{
-                position: "absolute",
-                top: "72px",
-                left: "32px",
-                zIndex: 20,
-                background: "rgba(20, 20, 20, 0.88)",
-                border: "1px solid rgba(197, 155, 60, 0.4)",
-                borderRadius: "6px",
-                padding: "8px 16px",
-                color: "#f4efe6",
-                backdropFilter: "blur(8px)",
-                boxShadow: "0 8px 24px rgba(0,0,0,0.6)",
-                pointerEvents: "none",
-              }}
-            >
-              <div
-                style={{
-                  fontSize: "10px",
-                  color: "#c59b3c",
-                  letterSpacing: "0.14em",
-                  textTransform: "uppercase",
-                  fontWeight: 600,
-                }}
-              >
+            <div className="cad-caption-badge">
+              <div className="cad-caption-badge__eyebrow">
                 Level 3 · Interactive CAD Floor Plan Drill-down
               </div>
-              <div style={{ fontSize: "14px", fontWeight: 600 }}>
+              <div className="cad-caption-badge__title">
                 Floor {selectedFloor.n} · Flat {activeUnitNo} ·{" "}
                 {activeUnitDetails.label} (
                 {activeUnitDetails.totalSqFt.toLocaleString()} sq ft)
               </div>
-              <div
-                style={{ fontSize: "11px", color: "rgba(244, 239, 230, 0.7)" }}
-              >
+              <div className="cad-caption-badge__meta">
                 RERA Carpet: {activeUnitDetails.reraCarpetSqFt.toLocaleString()}{" "}
                 SF + Balcony: {activeUnitDetails.balconySqFt.toLocaleString()}{" "}
                 SF · {activeUnitDetails.priceLabel} All inclusive
               </div>
             </div>
 
-            <div
-              className="cad-zoom-controls"
-              style={{
-                position: "absolute",
-                top: "72px",
-                right: "32px",
-                zIndex: 20,
-                display: "flex",
-                gap: "6px",
-                background: "rgba(20, 20, 20, 0.85)",
-                border: "1px solid rgba(197, 155, 60, 0.3)",
-                borderRadius: "6px",
-                padding: "4px",
-                backdropFilter: "blur(8px)",
-              }}
-            >
+            <div className="cad-zoom-controls">
               <button
                 type="button"
                 onClick={() => setCadZoom((z) => Math.min(3.5, z + 0.25))}
-                style={{
-                  padding: "6px 12px",
-                  background: "rgba(255, 255, 255, 0.08)",
-                  border: "none",
-                  color: "#fff",
-                  borderRadius: "4px",
-                  cursor: "pointer",
-                  fontWeight: 700,
-                }}
                 title="Zoom In (+)"
               >
                 +
@@ -1188,15 +1139,6 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
               <button
                 type="button"
                 onClick={() => setCadZoom((z) => Math.max(0.7, z - 0.25))}
-                style={{
-                  padding: "6px 12px",
-                  background: "rgba(255, 255, 255, 0.08)",
-                  border: "none",
-                  color: "#fff",
-                  borderRadius: "4px",
-                  cursor: "pointer",
-                  fontWeight: 700,
-                }}
                 title="Zoom Out (-)"
               >
                 -
@@ -1206,15 +1148,6 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
                 onClick={() => {
                   setCadZoom(1);
                   setCadPan({ x: 0, y: 0 });
-                }}
-                style={{
-                  padding: "6px 10px",
-                  background: "rgba(255, 255, 255, 0.08)",
-                  border: "none",
-                  color: "#fff",
-                  borderRadius: "4px",
-                  cursor: "pointer",
-                  fontSize: "11px",
                 }}
                 title="Reset Zoom to 100%"
               >
@@ -1315,15 +1248,6 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
       {view === "tower" && (
         <div
           className="floating-nav-pills"
-          style={{
-            position: "absolute",
-            bottom: "24px",
-            left: "24px",
-            zIndex: 9990,
-            display: "flex",
-            gap: "8px",
-            alignItems: "center",
-          }}
         >
           <button
             type="button"
@@ -1331,47 +1255,19 @@ export const TowerExplorer: React.FC<TowerExplorerProps> = ({
               setFloorPlansTab("all");
               setFloorPlansOpen(true);
             }}
-            style={{
-              background: "rgba(34, 33, 31, 0.9)",
-              border: "1px solid rgba(197, 155, 60, 0.4)",
-              color: "#c59b3c",
-              borderRadius: "20px",
-              padding: "7px 14px",
-              fontSize: "11px",
-              fontWeight: 600,
-              cursor: "pointer",
-              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.5)",
-              backdropFilter: "blur(8px)",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-            }}
             title="Open Builder Floor Plans Gallery & Master Plan Lightbox"
           >
-            <span>📐 Floor Plans & Layout</span>
+            <LayoutGrid size={14} strokeWidth={1.5} aria-hidden="true" />
+            <span>Floor Plans & Layout</span>
           </button>
 
           <button
             type="button"
             onClick={handleSiteVisit}
-            style={{
-              background: "rgba(34, 33, 31, 0.9)",
-              border: "1px solid rgba(197, 155, 60, 0.4)",
-              color: "#f4efe6",
-              borderRadius: "20px",
-              padding: "7px 14px",
-              fontSize: "11px",
-              fontWeight: 600,
-              cursor: "pointer",
-              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.5)",
-              backdropFilter: "blur(8px)",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-            }}
             title="Request for Site Visit at Bhakti Shakti Chowk, Nigdi Pradhikaran"
           >
-            <span>📍 Request Site Visit</span>
+            <MapPin size={14} strokeWidth={1.5} aria-hidden="true" />
+            <span>Request Site Visit</span>
           </button>
         </div>
       )}

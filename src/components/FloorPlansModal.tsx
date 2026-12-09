@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Search, Sparkle, X } from 'lucide-react';
 import { images } from '../data/nitaara.data';
 
 export type PlanTab = 'all' | 'site' | 'wing';
@@ -136,346 +137,113 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
     setPanPos({ x: 0, y: 0 });
   };
 
+  const tabs: { id: PlanTab; label: string }[] = [
+    { id: 'all', label: 'All Plans' },
+    { id: 'site', label: 'Site Plan' },
+    { id: 'wing', label: 'Wing Plan' },
+  ];
+
   return (
-    <div
-      className="floor-plans-modal-backdrop"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 99990,
-        background: 'rgba(10, 12, 22, 0.94)',
-        backdropFilter: 'blur(20px)',
-        display: 'flex',
-        flexDirection: 'column',
-        color: '#f4efe6',
-        fontFamily: 'Tw Cen MT, Roboto, sans-serif',
-        overflow: 'hidden',
-      }}
-    >
+    <div className="floor-plans-modal-backdrop" role="dialog" aria-modal="true" aria-label="Floor plans">
       {/* Top Header */}
-      <header
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '16px 28px',
-          borderBottom: '1px solid rgba(197, 155, 60, 0.25)',
-          background: 'rgba(24, 23, 21, 0.85)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <img
-            src={images.logo}
-            alt="Nitaara Tower"
-            style={{ height: '32px', width: 'auto' }}
-          />
+      <header className="fpm-header">
+        <div className="fpm-brand">
+          <img className="fpm-logo" src={images.logo} alt="Nitaara Tower" />
           <div>
-            <div
-              style={{
-                fontSize: '11px',
-                letterSpacing: '0.2em',
-                textTransform: 'uppercase',
-                color: '#c59b3c',
-                fontWeight: 600,
-              }}
-            >
-              Architectural Plans & Layouts
-            </div>
-            <div style={{ fontSize: '15px', fontWeight: 600 }}>
-              Nitaara Tower — Nigdi Pradhikaran
-            </div>
+            <div className="fpm-eyebrow">Architectural Plans & Layouts</div>
+            <div className="fpm-heading">Nitaara Tower — Nigdi Pradhikaran</div>
           </div>
         </div>
 
         {/* Builder Filter Tabs: All / Site Plan / Wing Plan */}
-        <div
-          className="plan-tabs"
-          style={{
-            display: 'flex',
-            background: 'rgba(255, 255, 255, 0.05)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            borderRadius: '24px',
-            padding: '3px',
-          }}
-        >
-          <button
-            type="button"
-            data-tab="all"
-            onClick={() => setActiveTab('all')}
-            style={{
-              padding: '6px 16px',
-              borderRadius: '20px',
-              fontSize: '12px',
-              fontWeight: 600,
-              letterSpacing: '0.06em',
-              background: activeTab === 'all' ? '#c59b3c' : 'none',
-              color: activeTab === 'all' ? '#22211f' : '#f4efe6',
-              border: 'none',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-            }}
-          >
-            All Plans
-          </button>
-          <button
-            type="button"
-            data-tab="site"
-            onClick={() => setActiveTab('site')}
-            style={{
-              padding: '6px 16px',
-              borderRadius: '20px',
-              fontSize: '12px',
-              fontWeight: 600,
-              letterSpacing: '0.06em',
-              background: activeTab === 'site' ? '#c59b3c' : 'none',
-              color: activeTab === 'site' ? '#22211f' : '#f4efe6',
-              border: 'none',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-            }}
-          >
-            Site Plan
-          </button>
-          <button
-            type="button"
-            data-tab="wing"
-            onClick={() => setActiveTab('wing')}
-            style={{
-              padding: '6px 16px',
-              borderRadius: '20px',
-              fontSize: '12px',
-              fontWeight: 600,
-              letterSpacing: '0.06em',
-              background: activeTab === 'wing' ? '#c59b3c' : 'none',
-              color: activeTab === 'wing' ? '#22211f' : '#f4efe6',
-              border: 'none',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-            }}
-          >
-            Wing Plan
-          </button>
+        <div className="plan-tabs" role="tablist">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              data-tab={t.id}
+              aria-selected={activeTab === t.id}
+              className={activeTab === t.id ? 'is-active' : undefined}
+              onClick={() => setActiveTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
 
         {/* Close Button */}
         <button
           type="button"
+          className="btn-outline fpm-close"
           onClick={onClose}
           aria-label="Close plans viewer"
-          style={{
-            padding: '8px 16px',
-            background: 'none',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-            borderRadius: '4px',
-            color: '#f4efe6',
-            fontSize: '12px',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
         >
-          <span>✕ Close</span>
+          <X size={14} strokeWidth={1.5} aria-hidden="true" />
+          <span>Close</span>
         </button>
       </header>
 
       {/* Main Grid Content */}
-      <div
-        style={{
-          flex: 1,
-          overflowY: 'auto',
-          padding: '28px',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: '24px',
-          alignContent: 'start',
-        }}
-      >
+      <div className="fpm-grid">
         {filteredPlans.map((plan) => (
-          <div
-            key={plan.id}
-            data-plan-id={plan.id}
-            style={{
-              background: 'rgba(34, 33, 31, 0.85)',
-              border: '1px solid rgba(197, 155, 60, 0.3)',
-              borderRadius: '8px',
-              overflow: 'hidden',
-              display: 'flex',
-              flexDirection: 'column',
-              boxShadow: '0 12px 30px rgba(0, 0, 0, 0.5)',
-              transition: 'transform 0.2s ease, border-color 0.2s ease',
-            }}
-          >
-            {/* Thumbnail with overlay on hover */}
-            <div
-              style={{
-                position: 'relative',
-                background: '#0d101d',
-                cursor: 'pointer',
-                aspectRatio: '16/9',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                overflow: 'hidden',
-              }}
-              onClick={() => openLightbox(plan)}
-            >
-              <img
-                src={plan.src}
-                alt={plan.name}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'contain',
-                  padding: '8px',
-                }}
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  background: 'rgba(0, 0, 0, 0.35)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  opacity: 0.9,
-                  transition: 'opacity 0.2s ease',
-                }}
-              >
-                <span
-                  style={{
-                    padding: '8px 16px',
-                    background: 'rgba(34, 33, 31, 0.9)',
-                    border: '1px solid #c59b3c',
-                    borderRadius: '20px',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    color: '#c59b3c',
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  🔍 Inspect CAD Plan
-                </span>
-              </div>
+          <div key={plan.id} data-plan-id={plan.id} className="fpm-card">
+            {/* Thumbnail */}
+            <div className="fpm-card__media" onClick={() => openLightbox(plan)}>
+              <img src={plan.src} alt={plan.name} />
+              <span className="fpm-card__inspect">
+                <Search size={12} strokeWidth={1.5} aria-hidden="true" />
+                Inspect CAD Plan
+              </span>
             </div>
 
             {/* Details */}
-            <div style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-              <div
-                style={{
-                  fontSize: '11px',
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
-                  color: '#c59b3c',
-                  marginBottom: '4px',
-                }}
-              >
-                {plan.subtitle}
-              </div>
-              <h3 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '12px' }}>
-                {plan.name}
-              </h3>
+            <div className="fpm-card__body">
+              <div className="fpm-card__sub">{plan.subtitle}</div>
+              <h3 className="fpm-card__title">{plan.name}</h3>
 
               {/* Specs Box */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '1fr 1fr',
-                  gap: '8px',
-                  background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  padding: '10px 12px',
-                  borderRadius: '4px',
-                  fontSize: '12px',
-                  marginBottom: '14px',
-                }}
-              >
+              <dl className="fpm-specs">
                 <div>
-                  <span style={{ color: 'rgba(244, 239, 230, 0.5)', display: 'block', fontSize: '10px' }}>
-                    CARPET AREA
-                  </span>
-                  <strong>{plan.carpetArea}</strong>
+                  <dt>CARPET AREA</dt>
+                  <dd>{plan.carpetArea}</dd>
                 </div>
                 <div>
-                  <span style={{ color: 'rgba(244, 239, 230, 0.5)', display: 'block', fontSize: '10px' }}>
-                    BALCONY / AMENITY
-                  </span>
-                  <strong>{plan.balconyArea}</strong>
+                  <dt>BALCONY / AMENITY</dt>
+                  <dd>{plan.balconyArea}</dd>
                 </div>
-                <div style={{ gridColumn: 'span 2', borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: '6px' }}>
-                  <span style={{ color: 'rgba(244, 239, 230, 0.5)', display: 'block', fontSize: '10px' }}>
-                    TOTAL USABLE AREA
-                  </span>
-                  <strong style={{ color: '#c59b3c' }}>{plan.totalArea}</strong>
+                <div className="fpm-specs__total">
+                  <dt>TOTAL USABLE AREA</dt>
+                  <dd>{plan.totalArea}</dd>
                 </div>
-              </div>
+              </dl>
 
               {plan.terraceNote && (
-                <div
-                  style={{
-                    fontSize: '11px',
-                    color: 'rgba(244, 239, 230, 0.7)',
-                    fontStyle: 'italic',
-                    marginBottom: '14px',
-                  }}
-                >
-                  ✦ {plan.terraceNote}
+                <div className="fpm-card__note">
+                  <Sparkle size={12} strokeWidth={1.5} aria-hidden="true" />
+                  {plan.terraceNote}
                 </div>
               )}
 
               {/* Price & CTA */}
-              <div
-                style={{
-                  marginTop: 'auto',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-                  paddingTop: '14px',
-                }}
-              >
+              <div className="fpm-card__foot">
                 <div>
-                  <div style={{ fontSize: '10px', textTransform: 'uppercase', color: 'rgba(244, 239, 230, 0.5)' }}>
-                    PRICING
-                  </div>
-                  <strong style={{ fontSize: '16px', color: '#f4efe6' }}>{plan.price}</strong>
+                  <div className="fpm-card__price-label">PRICING</div>
+                  <strong className="fpm-card__price">{plan.price}</strong>
                 </div>
 
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button
-                    type="button"
-                    onClick={() => openLightbox(plan)}
-                    style={{
-                      padding: '8px 12px',
-                      background: 'none',
-                      border: '1px solid rgba(197, 155, 60, 0.4)',
-                      borderRadius: '4px',
-                      color: '#c59b3c',
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
+                <div className="fpm-card__actions">
+                  <button type="button" className="btn-outline fpm-btn-sm" onClick={() => openLightbox(plan)}>
                     View Plan
                   </button>
                   <button
                     type="button"
+                    className="btn-primary fpm-btn-sm"
                     onClick={() => {
                       onOpenEnquiry({
                         label: plan.name,
                         price: plan.price,
                       });
-                    }}
-                    style={{
-                      padding: '8px 14px',
-                      background: '#c59b3c',
-                      border: 'none',
-                      borderRadius: '4px',
-                      color: '#22211f',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
                     }}
                   >
                     Enquire
@@ -489,142 +257,52 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
 
       {/* Fullscreen Master Plan / Unit Plan Lightbox */}
       {lightboxPlan && (
-        <div
-          className="plan-lightbox-overlay"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 99999,
-            background: 'rgba(6, 8, 16, 0.98)',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-          onPointerUp={() => setIsDragging(false)}
-        >
+        <div className="plan-lightbox-overlay" onPointerUp={() => setIsDragging(false)}>
           {/* Lightbox Toolbar */}
-          <div
-            style={{
-              padding: '14px 24px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              background: 'rgba(20, 20, 20, 0.9)',
-              borderBottom: '1px solid rgba(197, 155, 60, 0.3)',
-            }}
-          >
+          <div className="lb-toolbar">
             <div>
-              <span style={{ fontSize: '11px', color: '#c59b3c', textTransform: 'uppercase', letterSpacing: '0.14em' }}>
-                CAD Floor Plan Lightbox
-              </span>
-              <h2 style={{ fontSize: '18px', margin: 0, fontWeight: 600 }}>
+              <span className="fpm-eyebrow">CAD Floor Plan Lightbox</span>
+              <h2 className="lb-title">
                 {lightboxPlan.name} · {lightboxPlan.totalArea} ({lightboxPlan.price})
               </h2>
             </div>
 
             {/* Pan/Zoom Controls */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <button
-                type="button"
-                onClick={() => handleZoom(0.25)}
-                style={{
-                  padding: '6px 12px',
-                  background: 'rgba(255, 255, 255, 0.1)',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  color: '#fff',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontWeight: 700,
-                }}
-                title="Zoom In"
-              >
+            <div className="lb-controls">
+              <button type="button" className="lb-zoom" onClick={() => handleZoom(0.25)} title="Zoom In">
                 +
               </button>
-              <button
-                type="button"
-                onClick={() => handleZoom(-0.25)}
-                style={{
-                  padding: '6px 12px',
-                  background: 'rgba(255, 255, 255, 0.1)',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  color: '#fff',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontWeight: 700,
-                }}
-                title="Zoom Out"
-              >
+              <button type="button" className="lb-zoom" onClick={() => handleZoom(-0.25)} title="Zoom Out">
                 -
               </button>
-              <button
-                type="button"
-                onClick={handleResetZoom}
-                style={{
-                  padding: '6px 12px',
-                  background: 'rgba(255, 255, 255, 0.1)',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  color: '#fff',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontSize: '11px',
-                }}
-                title="Reset Zoom to 100%"
-              >
+              <button type="button" className="lb-zoom" onClick={handleResetZoom} title="Reset Zoom to 100%">
                 Reset ({Math.round(zoomLevel * 100)}%)
               </button>
 
               <button
                 type="button"
+                className="btn-primary fpm-btn-sm"
                 onClick={() =>
                   onOpenEnquiry({
                     label: lightboxPlan.name,
                     price: lightboxPlan.price,
                   })
                 }
-                style={{
-                  padding: '6px 16px',
-                  background: '#c59b3c',
-                  border: 'none',
-                  color: '#22211f',
-                  fontWeight: 700,
-                  fontSize: '11px',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  marginLeft: '8px',
-                }}
               >
                 Request Floor Plan
               </button>
 
-              <button
-                type="button"
-                onClick={() => setLightboxPlan(null)}
-                style={{
-                  padding: '6px 14px',
-                  background: 'none',
-                  border: '1px solid rgba(255, 255, 255, 0.3)',
-                  color: '#fff',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  marginLeft: '12px',
-                }}
-              >
-                ✕ Close
+              <button type="button" className="btn-outline fpm-btn-sm" onClick={() => setLightboxPlan(null)}>
+                <X size={14} strokeWidth={1.5} aria-hidden="true" />
+                Close
               </button>
             </div>
           </div>
 
           {/* Interactive Pan/Zoom Canvas */}
           <div
-            style={{
-              flex: 1,
-              overflow: 'hidden',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              position: 'relative',
-              cursor: isDragging ? 'grabbing' : 'grab',
-              userSelect: 'none',
-            }}
+            className="lb-canvas"
+            style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
             onPointerDown={(e) => {
               setIsDragging(true);
               setDragStart({ x: e.clientX - panPos.x, y: e.clientY - panPos.y });
@@ -643,35 +321,17 @@ export const FloorPlansModal: React.FC<FloorPlansModalProps> = ({
             }}
           >
             <img
+              className="lb-image"
               src={lightboxPlan.src}
               alt={lightboxPlan.name}
               draggable={false}
               style={{
-                maxWidth: '90%',
-                maxHeight: '85vh',
-                objectFit: 'contain',
                 transform: `translate(${panPos.x}px, ${panPos.y}px) scale(${zoomLevel})`,
                 transition: isDragging ? 'none' : 'transform 0.1s ease-out',
-                boxShadow: '0 10px 40px rgba(0, 0, 0, 0.8)',
               }}
             />
 
-            <div
-              style={{
-                position: 'absolute',
-                bottom: '16px',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                background: 'rgba(0, 0, 0, 0.75)',
-                padding: '6px 16px',
-                borderRadius: '20px',
-                fontSize: '11px',
-                color: 'rgba(244, 239, 230, 0.7)',
-                pointerEvents: 'none',
-              }}
-            >
-              Click & drag to pan · Mouse wheel or buttons to zoom
-            </div>
+            <div className="lb-hint">Click & drag to pan · Mouse wheel or buttons to zoom</div>
           </div>
         </div>
       )}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Maximize2 } from 'lucide-react';
 
 interface FloorPlansSectionProps {
   onOpenModal: () => void;
@@ -41,190 +42,46 @@ const plans = [
 
 export const FloorPlansSection: React.FC<FloorPlansSectionProps> = ({ onOpenModal }) => {
   return (
-    <div
-      style={{
-        background: '#1a1918',
-        padding: '80px 24px',
-      }}
-    >
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            marginBottom: '40px',
-            gap: '20px',
-          }}
-        >
+    <div className="ns">
+      <div className="ns-inner">
+        <div className="ns-head ns-head--split">
           <div>
-            <p
-              style={{
-                fontSize: '12px',
-                letterSpacing: '0.22em',
-                textTransform: 'uppercase',
-                color: '#c59b3c',
-                marginBottom: '8px',
-              }}
-            >
-              Architectural Layouts
-            </p>
-            <h2
-              style={{
-                fontFamily: '"Tw Cen MT", Georgia, serif',
-                fontSize: 'clamp(28px, 4vw, 48px)',
-                color: '#ffffff',
-                marginBottom: '8px',
-                letterSpacing: '0.02em',
-              }}
-            >
-              Floor Plans &amp; Wings
-            </h2>
-            <div
-              style={{
-                width: '60px',
-                height: '2px',
-                background: '#c59b3c',
-                margin: '16px 0 0',
-              }}
-            />
+            <p className="ns-eyebrow">Architectural Layouts</p>
+            <h2 className="ns-title">Floor Plans &amp; Wings</h2>
+            <div className="ns-rule" />
           </div>
 
-          <button
-            onClick={onOpenModal}
-            style={{
-              background: '#c59b3c',
-              border: '1px solid #c59b3c',
-              color: '#22211f',
-              padding: '12px 24px',
-              fontSize: '12px',
-              fontWeight: 700,
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
-              cursor: 'pointer',
-              transition: 'background 0.2s ease, transform 0.2s ease',
-              borderRadius: '2px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}
-            onMouseEnter={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.background = '#d4af37';
-              (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-2px)';
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.background = '#c59b3c';
-              (e.currentTarget as HTMLButtonElement).style.transform = 'none';
-            }}
-          >
-            <span>📐 Fullscreen Gallery &amp; Zoom</span>
+          <button type="button" className="btn-primary" onClick={onOpenModal}>
+            <Maximize2 size={14} strokeWidth={1.5} aria-hidden="true" />
+            <span>Fullscreen Gallery &amp; Zoom</span>
           </button>
         </div>
 
-        {/* 4 Cards Grid */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-            gap: '24px',
-          }}
-        >
-          {plans.map((p, idx) => (
+        <div className="plan-grid">
+          {plans.map((p) => (
             <div
-              key={idx}
+              key={p.title}
+              className="plan-card"
               onClick={onOpenModal}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onOpenModal();
+                }
+              }}
               role="button"
               tabIndex={0}
-              style={{
-                background: '#22211f',
-                border: '1px solid rgba(197, 155, 60, 0.25)',
-                borderRadius: '4px',
-                overflow: 'hidden',
-                cursor: 'pointer',
-                transition: 'border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease',
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(197, 155, 60, 0.7)';
-                (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-4px)';
-                (e.currentTarget as HTMLDivElement).style.boxShadow =
-                  '0 12px 28px rgba(0, 0, 0, 0.5)';
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLDivElement).style.borderColor =
-                  'rgba(197, 155, 60, 0.25)';
-                (e.currentTarget as HTMLDivElement).style.transform = 'none';
-                (e.currentTarget as HTMLDivElement).style.boxShadow = 'none';
-              }}
             >
-              {/* Plan Thumbnail */}
-              <div
-                style={{
-                  height: '220px',
-                  background: '#11100e',
-                  position: 'relative',
-                  overflow: 'hidden',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '12px',
-                }}
-              >
-                <img
-                  src={p.src}
-                  alt={p.title}
-                  style={{
-                    maxHeight: '100%',
-                    maxWidth: '100%',
-                    objectFit: 'contain',
-                    filter: 'contrast(1.05)',
-                  }}
-                />
-                <span
-                  style={{
-                    position: 'absolute',
-                    top: '10px',
-                    right: '10px',
-                    background: 'rgba(34, 33, 31, 0.85)',
-                    border: '1px solid rgba(197, 155, 60, 0.4)',
-                    color: '#c59b3c',
-                    fontSize: '9px',
-                    fontWeight: 700,
-                    letterSpacing: '0.14em',
-                    textTransform: 'uppercase',
-                    padding: '3px 8px',
-                    borderRadius: '2px',
-                  }}
-                >
-                  {p.tag}
-                </span>
+              <div className="plan-card__media">
+                <img src={p.src} alt={p.title} />
+                <span className="plan-card__tag">{p.tag}</span>
               </div>
 
-              {/* Card Meta */}
-              <div style={{ padding: '20px' }}>
-                <h3
-                  style={{
-                    fontFamily: '"Tw Cen MT", Georgia, serif',
-                    fontSize: '20px',
-                    color: '#ffffff',
-                    marginBottom: '8px',
-                  }}
-                >
-                  {p.title}
-                </h3>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    fontSize: '12px',
-                    color: 'rgba(255, 255, 255, 0.65)',
-                    paddingTop: '10px',
-                    borderTop: '1px solid rgba(197, 155, 60, 0.15)',
-                  }}
-                >
+              <div className="plan-card__body">
+                <h3 className="plan-card__title">{p.title}</h3>
+                <div className="plan-card__meta">
                   <span>Carpet: {p.carpet}</span>
-                  <strong style={{ color: '#c59b3c', fontWeight: 600 }}>Total: {p.total}</strong>
+                  <strong>Total: {p.total}</strong>
                 </div>
               </div>
             </div>
@@ -234,4 +91,3 @@ export const FloorPlansSection: React.FC<FloorPlansSectionProps> = ({ onOpenModa
     </div>
   );
 };
-

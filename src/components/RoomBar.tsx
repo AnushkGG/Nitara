@@ -1,4 +1,5 @@
 import React from 'react';
+import { MessageCircle } from 'lucide-react';
 import { Floor, Room } from '../types';
 import { UNITS, getFloorUnits } from '../data/towerData';
 
@@ -61,14 +62,7 @@ export const RoomBar: React.FC<RoomBarProps> = ({
       </div>
 
       {/* Quick Unit Switchers */}
-      <div
-        className="rb-unit-switchers"
-        style={{
-          display: 'flex',
-          gap: '6px',
-          margin: '0 8px',
-        }}
-      >
+      <div className="rb-unit-switchers">
         {floorUnits.map((fu) => {
           const isCurrent = fu.unitNo === currentUnit.unitNo;
           return (
@@ -76,17 +70,8 @@ export const RoomBar: React.FC<RoomBarProps> = ({
               key={fu.unitNo}
               type="button"
               onClick={() => onSelectUnitNo?.(fu.unitNo)}
-              style={{
-                padding: '4px 8px',
-                fontSize: '11px',
-                fontWeight: 600,
-                color: isCurrent ? '#c59b3c' : 'rgba(244, 239, 230, 0.6)',
-                background: isCurrent ? 'rgba(197, 155, 60, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-                border: isCurrent ? '1px solid #c59b3c' : '1px solid rgba(255, 255, 255, 0.1)',
-                borderRadius: '3px',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-              }}
+              className={isCurrent ? 'is-selected' : undefined}
+              aria-pressed={isCurrent}
             >
               Flat {fu.unitNo} ({fu.config})
             </button>
@@ -112,7 +97,7 @@ export const RoomBar: React.FC<RoomBarProps> = ({
       </div>
 
       {/* Action CTA */}
-      <div style={{ marginLeft: 'auto', display: 'flex', gap: '8px', alignItems: 'center' }}>
+      <div className="rb-actions">
         <button
           type="button"
           className="btn solid"
@@ -124,7 +109,6 @@ export const RoomBar: React.FC<RoomBarProps> = ({
               price: currentUnit.priceLabel,
             })
           }
-          style={{ padding: '8px 14px', fontSize: '10px' }}
         >
           Request Floor Plan
         </button>
@@ -132,19 +116,9 @@ export const RoomBar: React.FC<RoomBarProps> = ({
           href={`https://wa.me/918600612808?text=${whatsappText}`}
           target="_blank"
           rel="noopener noreferrer"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '8px 12px',
-            background: '#25D366',
-            color: '#fff',
-            fontSize: '11px',
-            fontWeight: 600,
-            borderRadius: '2px',
-            textDecoration: 'none',
-          }}
+          className="btn ghost rb-whatsapp"
         >
+          <MessageCircle size={14} strokeWidth={1.5} aria-hidden="true" />
           <span>WhatsApp</span>
         </a>
       </div>

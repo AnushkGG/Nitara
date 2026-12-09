@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { MapPin, Sparkle } from 'lucide-react';
 import { Floor, Room } from '../types';
 import { UNITS, getFloorUnits } from '../data/towerData';
 
@@ -55,16 +56,7 @@ export const UnitPanel: React.FC<UnitPanelProps> = ({
       </h1>
 
       {/* Unit Selector Chips */}
-      <div
-        className="p-unit-tabs"
-        style={{
-          display: 'flex',
-          gap: '6px',
-          margin: '8px 0 12px',
-          overflowX: 'auto',
-          paddingBottom: '2px',
-        }}
-      >
+      <div className="p-unit-tabs">
         {floorUnits.map((fu, idx) => {
           const isSelected = idx === selectedFlatIndex;
           return (
@@ -72,20 +64,8 @@ export const UnitPanel: React.FC<UnitPanelProps> = ({
               key={fu.unitNo}
               type="button"
               onClick={() => handleFlatChange(idx)}
-              style={{
-                flex: 1,
-                padding: '7px 8px',
-                fontSize: '11px',
-                fontWeight: 600,
-                letterSpacing: '0.02em',
-                background: isSelected ? 'rgba(197, 155, 60, 0.22)' : 'rgba(255, 255, 255, 0.04)',
-                border: isSelected ? '1px solid #c59b3c' : '1px solid rgba(255, 255, 255, 0.1)',
-                color: isSelected ? '#c59b3c' : 'rgba(244, 239, 230, 0.75)',
-                borderRadius: '4px',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                transition: 'all 0.2s ease',
-              }}
+              className={isSelected ? 'is-selected' : undefined}
+              aria-pressed={isSelected}
             >
               Flat {fu.unitNo} ({fu.config})
             </button>
@@ -116,8 +96,9 @@ export const UnitPanel: React.FC<UnitPanelProps> = ({
       <p className="p-copy" id="pCopy">
         <strong>Flat {activeUnit.unitNo} ({activeUnit.label}):</strong> RERA Carpet {activeUnit.reraCarpetSqFt} sq ft + Balcony {activeUnit.balconySqFt} sq ft = {activeUnit.totalSqFt} sq ft total.
         {activeUnit.formedTerraceSqFt && (
-          <span style={{ display: 'block', color: '#c59b3c', marginTop: '4px' }}>
-            ✦ Includes {activeUnit.formedTerraceSqFt} sq ft private podium terrace!
+          <span className="p-copy-note">
+            <Sparkle size={12} strokeWidth={1.5} aria-hidden="true" />
+            Includes {activeUnit.formedTerraceSqFt} sq ft private podium terrace!
           </span>
         )}
       </p>
@@ -134,7 +115,7 @@ export const UnitPanel: React.FC<UnitPanelProps> = ({
           >
             <span>{room.name}</span>
             {room.dims && (
-              <span style={{ fontSize: '11px', color: 'rgba(244, 239, 230, 0.5)', marginLeft: '6px' }}>
+              <span className="p-room-dims">
                 ({room.dims})
               </span>
             )}
@@ -172,29 +153,10 @@ export const UnitPanel: React.FC<UnitPanelProps> = ({
         <button
           type="button"
           onClick={onSiteVisit}
-          style={{
-            width: '100%',
-            marginTop: '10px',
-            minHeight: '38px',
-            padding: '10px 14px',
-            fontSize: '11px',
-            letterSpacing: '0.1em',
-            textTransform: 'uppercase',
-            fontWeight: 700,
-            color: '#22211f',
-            border: 'none',
-            borderRadius: '4px',
-            background: 'linear-gradient(135deg, #d8b15a, #b0872e)',
-            cursor: 'pointer',
-            boxShadow: '0 4px 12px rgba(197, 155, 60, 0.25)',
-            transition: 'filter 0.2s ease, transform 0.15s ease',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '6px',
-          }}
+          className="btn ghost p-site-visit"
         >
-          <span>📍 Request for Site Visit</span>
+          <MapPin size={14} strokeWidth={1.5} aria-hidden="true" />
+          <span>Request for Site Visit</span>
         </button>
       )}
     </aside>
