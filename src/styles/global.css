@@ -967,16 +967,6 @@ select {
     z-index: 30;
   }
 
-  .floor-tag.on ~ .floating-nav-pills {
-    top: 124px !important;
-    bottom: auto !important;
-    left: auto !important;
-    right: 12px !important;
-    flex-direction: column !important;
-    align-items: flex-end !important;
-    z-index: 24 !important;
-  }
-
   .ft-line {
     display: none;
   }
@@ -1085,11 +1075,9 @@ select {
     font-size: 9px;
   }
 
+  /* Phones: hide the hero action buttons; the header keeps "Request Site Visit" */
   .floating-nav-pills {
-    bottom: 24px !important;
-    left: 12px !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
+    display: none !important;
   }
 }
 
